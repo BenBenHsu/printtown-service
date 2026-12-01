@@ -6,7 +6,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.supabase.co; connect-src 'self' https://*.supabase.co wss://*.supabase.co; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <script>if (window.top !== window.self) { document.documentElement.style.display = 'none'; }</script>
 <link rel="icon" href="data:,">
-<title>普印通 設備保養系統 v88</title>
+<title>普印通 設備保養系統 v89</title>
 <style>
 :root{--yellow:#ca8a04;--bg:#f5f6f8;--card:#fff;--ink:#1d2433;--muted:#6b7280;--line:#e5e7eb;--brand:#1f5fbf;--warn:#b45309;--danger:#b91c1c;--ok:#15803d}
 *{box-sizing:border-box}
@@ -230,6 +230,22 @@ button.qr-act{font-size:17px;font-weight:600;padding:14px 10px}
 .qr-mask{position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:20;display:flex;align-items:center;justify-content:center;padding:14px}
 .qr-dlg{background:#fff;border-radius:14px;max-width:560px;width:100%;max-height:88vh;overflow:auto;padding:16px 16px 14px;box-shadow:0 10px 40px rgba(0,0,0,.35)}
 .qr-dlg h2{margin:0 0 4px}
+.dev-rem .dri-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.dev-rem-item .dri-h{display:flex;justify-content:space-between;align-items:center;gap:8px}.dri-a{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.dev-rem-item .dri-t{font-size:15px;margin-top:6px}.dev-rem-item .dri-s{font-size:13px;margin-top:2px}
+button.rem-sm{padding:3px 10px;font-size:13px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}.seg-b{position:relative;margin:0;font-weight:400}.seg-b input{position:absolute;opacity:0;width:1px;height:1px}
+.seg-b span{display:inline-block;padding:7px 12px;border:1px solid #cbd5e1;border-radius:6px;background:#fff;cursor:pointer;font-size:14px}
+.seg-b input:checked+span{background:var(--brand,#1e5fbf);color:#fff;border-color:var(--brand,#1e5fbf)}.seg-b input:focus-visible+span{outline:2px solid #93c5fd}
+.rf .rf-count,.rf .rf-date,.rf .rf-cycle,.rf .rf-every,.rf .rf-own,.rf .rf-ownitem{display:none}
+.rf[data-type="count"] .rf-count,.rf[data-type="date"] .rf-date,.rf[data-type="cycle"] .rf-cycle{display:block}
+.rf[data-type="cycle"] .rf-task{display:none}
+.rf[data-type="count"][data-repeat="every"] .rf-every{display:block}.rf[data-follow="own"] .rf-own{display:block}
+.rf[data-type="cycle"][data-pick="__own"] .rf-ownitem{display:block}
+.rf[data-type="count"]:not([data-repeat="every"]) .rf-every,.rf[data-type="cycle"]:not([data-pick="__own"]) .rf-ownitem{display:none}
+.rem-banner{border:2px solid #f59e0b;background:#fffbeb;border-radius:10px;padding:10px 12px;margin:0 0 12px}.rem-banner .rb-h{font-weight:700;color:#92400e}
+.rem-banner .rb-i{margin:8px 0 0}.rem-banner .rb-ck{display:flex;gap:8px;align-items:flex-start;font-weight:400}.rem-banner .rb-ck input{width:auto;margin-top:4px}
+.oi-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;margin:4px 0;max-width:460px}
 .geo-line{margin-top:10px;font-size:14px}.geo-line a,.rec-tbl td a{color:var(--brand,#1e5fbf)}
 .rt-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.rt-list,.rt-sel{margin:0;padding-left:0;list-style:none}.rt-sel{padding-left:22px;list-style:decimal}
 .rt-list li,.rt-sel li{padding:6px 0;border-bottom:1px solid #e2e8f0}
@@ -294,7 +310,7 @@ a.rt-go{display:inline-block;margin:4px 6px 4px 0;background:var(--brand,#1e5fbf
 </head>
 <body>
 <header>
-  <h1>普印通 設備保養系統 <span style="font-weight:400;font-size:13px;opacity:.85">v88</span></h1>
+  <h1>普印通 設備保養系統 <span style="font-weight:400;font-size:13px;opacity:.85">v89</span></h1>
   <nav id="nav" style="display:none">
     <button data-v="dash" class="active" onclick="go('dash')">儀表板</button>
     <button data-v="plan" onclick="go('plan')">保養客戶一覽</button>
@@ -368,13 +384,15 @@ const ODOR_KINDS = ['purifier', 'ozone', 'phi', 'nex', 'body'];
 const ODOR_SVC_FIXED = ['保養清潔', '燈號歸復', '維修', '送貨', '其他'];
 const ODOR_SVC_DEF = ODOR_SVC_FIXED;
 const ODOR_CONS_DEF = {purifier: ['前置濾網', '電漿濾網'], ozone: [], phi: [], nex: [], body: []};
+const ODOR_CONS_MONTHS_DEF = {purifier: {'電漿濾網': 12}};   // V89：沒設定過時的預設提醒週期（月）；0＝不提醒
 const ITEM_MAX = 20, ITEM_LIST_MAX = 20;
 // 耗材更換項目存在 S.ui.odorItems[kind] = {svc, cons:[{name,off}]}；服務選項一律使用固定的 5 項（舊設定中的服務選項不再使用）
 function odorItems(kind) {
   const cfg = S.ui && S.ui.odorItems && typeof S.ui.odorItems === 'object' ? S.ui.odorItems[kind] : null;
   const norm = (arr, def) => Array.isArray(arr)
-    ? arr.filter(x => x && typeof x.name === 'string' && x.name.trim()).slice(0, ITEM_LIST_MAX).map(x => ({name: x.name.trim().slice(0, ITEM_MAX), off: x.off === true}))
-    : def.map(n => ({name: n, off: false}));
+    ? arr.filter(x => x && typeof x.name === 'string' && x.name.trim()).slice(0, ITEM_LIST_MAX).map(x => { const name = x.name.trim().slice(0, ITEM_MAX);
+        return {name, off: x.off === true, months: Number.isInteger(x.months) && x.months >= 0 && x.months <= 120 ? x.months : ((ODOR_CONS_MONTHS_DEF[kind] || {})[name] || 0)}; })
+    : def.map(n => ({name: n, off: false, months: (ODOR_CONS_MONTHS_DEF[kind] || {})[n] || 0}));
   return {svc: ODOR_SVC_FIXED.map(n => ({name: n, off: false})), cons: norm(cfg && cfg.cons, ODOR_CONS_DEF[kind] || [])};
 }
 // 舊紀錄（V62 以前）的「保養」＝「保養清潔」：只改顯示與編輯時的勾選，雲端資料不改寫；「大保養」「燈號歸復」維持原樣
@@ -752,6 +770,275 @@ function logDlgOpen(title, lines, okLabel, backLabel, onOk) {
   document.body.appendChild(document.importNode(el, true));
 }
 document.addEventListener('keydown', e => { if (e.key === 'Escape') logDlgClose(); });
+/* ===== V89：耗材更換提醒（掛在設備上；不是保養週期，是週期之外依張數、日期或月數更換耗材、零件） =====
+   三種：張數到了（事務設備：黑白／彩色／合計）、某個日期（全部設備）、每隔幾個月換（除味設備）。
+   存在設備上：dev.rems = [{id, type, ...}]。除味設備的「每隔幾個月換」預設照設定頁的公司統一週期；
+   在設備上另外設定時存一筆 {type:'cycle', item, months(null＝照公司), off, last}，刪掉這筆就改回公司設定。
+   狀態：還沒到（灰）／下次保養處理（黃）／已過期・已超過（紅）／已完成（綠）。
+   「下次保養處理」＝這次（或下一次）保養時就該處理：
+     張數：推估到那次保養時已到「目標－提前張數」，或推估到再下一次保養前就會超過目標。
+     日期：已進入提前天數，或再下一次保養已在日期之後（這次是日期前最後一次）。
+     定期更換：已進入提前 30 天，或再下一次保養已在應換日期之後。
+   上次換電漿濾網等：從保養紀錄「耗材更換」自動抓（勾了就重新起算），不必手動結案。 */
+const REM_TASK_MAX = 60, REM_DONE_SHOW_DAYS = 90, REM_CYC_LEAD_DAYS = 30;
+const REM_BASIS = {bw: '黑白', color: '彩色', total: '合計'};
+const isOdorDev = d => !!d && ODOR_KINDS.includes(d.kind);
+const remInt = (v, lo, hi) => { const x = String(v == null ? '' : v).replace(/[,\s]/g, ''); if (!/^\d+$/.test(x)) return null; const n = Number(x); return n >= lo && n <= hi ? n : null; };
+const remOkDate = v => typeof v === 'string' && KIND_DATE_RE.test(v) && !isNaN(toDate(v).getTime());
+const remTxt = v => String(v == null ? '' : v).replace(/[\r\n\t]+/g, ' ').trim().slice(0, REM_TASK_MAX);
+function remsOf(dev) {
+  return (dev && Array.isArray(dev.rems) ? dev.rems : []).filter(r => r && typeof r === 'object' && typeof r.id === 'string' && (
+    (r.type === 'count' && Object.keys(REM_BASIS).includes(r.basis) && Number.isFinite(+r.target)) ||
+    (r.type === 'date' && remOkDate(r.date)) ||
+    (r.type === 'cycle' && typeof r.item === 'string' && r.item.trim())));
+}
+const cycCompanyMonths = (dev, item) => { const it = isOdorDev(dev) ? odorItems(dev.kind).cons.find(x => x.name === item && !x.off) : null; return it ? (it.months || 0) : 0; };
+const cycIsCompanyItem = (dev, item) => isOdorDev(dev) && odorItems(dev.kind).cons.some(x => x.name === item && !x.off);
+// 這台設備全部的提醒（自己的＋公司統一的定期更換）
+function devRems(dev) {
+  const own = remsOf(dev), out = own.slice();
+  if (isOdorDev(dev)) odorItems(dev.kind).cons.filter(x => !x.off && x.months > 0).forEach(x => {
+    if (!own.some(r => r.type === 'cycle' && r.item === x.name)) out.push({id: 'd:' + x.name, type: 'cycle', item: x.name, months: null, syn: true});
+  });
+  return out;
+}
+const addMonthsD = (d, m) => { const x = new Date(d.getFullYear(), d.getMonth() + m, 1), last = new Date(x.getFullYear(), x.getMonth() + 1, 0).getDate(); x.setDate(Math.min(d.getDate(), last)); return x; };
+const midnight = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+// 這次（或下一次）保養的日期 vd，以及再下一次保養的月初 after
+function remVisit(dev) {
+  const t = midnight(today()), cur = t.getFullYear() * 12 + t.getMonth(), m = svcMonthState(dev), cm = Math.max(1, (devCycle(dev) || {}).m || 1);
+  let V = cur;
+  if (m.state === 'ok' && m.nextIdx != null) V = m.nextIdx;
+  else if (m.state === 'done') V = m.nextIdx != null ? m.nextIdx : cur + cm;
+  const vd = V <= cur ? t : new Date(Math.floor(V / 12), V % 12, 1), A = V + cm;
+  return {vd, after: new Date(Math.floor(A / 12), A % 12, 1)};
+}
+const REM_ST = {wait: ['還沒到', 't-gray'], due: ['下次保養時換', 't-warn'], over: ['已過期', 't-danger'], done: ['已完成', 't-ok'], nodata: ['資料不足', 't-gray'], off: ['這台不提醒', 't-gray']};
+const ymOf = d => `${d.getFullYear()} 年 ${d.getMonth() + 1} 月`;
+function cycLastOf(dev, r) {
+  let last = remOkDate(r.last) ? r.last : '';
+  visitsOf(dev.id).forEach(l => { if (consReplOf(l).some(x => x.name === r.item) && remOkDate(l.date) && l.date > last) last = l.date; });
+  (Array.isArray(r.hist) ? r.hist : []).forEach(h => { if (h && remOkDate(h.at) && h.at > last) last = h.at; });
+  return last;
+}
+function remInfo(dev, r) {
+  const t = midnight(today()), o = {r, st: 'wait', title: '', sub: '', label: null};
+  if (r.done && r.type !== 'cycle') {
+    o.st = 'done';
+    o.title = r.type === 'count' ? `${r.task || ''}：${REM_BASIS[r.basis]}張數到 ${fmt(+r.target)} 張時更換` : `${r.task || ''}：${String(r.date).replace(/-/g, '/')} 更換`;
+    o.sub = `${esc(String(r.done.at || ''))} 完成${r.done.by ? `・${esc(String(r.done.by))}` : ''}`;
+    return o;
+  }
+  const vis = remVisit(dev);
+  if (r.type === 'count') {
+    const target = +r.target, lead = Math.max(0, +r.lead || 0), every = Math.max(0, +r.every || 0);
+    o.title = `${r.task || ''}：${REM_BASIS[r.basis]}張數到 ${fmt(target)} 張時更換`;
+    const lr = lastReading(dev.id), v = lr ? basisOf(lr, r.basis) : null;
+    const tail = `提前 ${fmt(lead)} 張提醒${every ? `・每隔 ${fmt(every)} 張重複` : ''}`;
+    if (v == null) { o.st = 'nodata'; o.sub = `還沒有${REM_BASIS[r.basis]}張數讀數・${tail}`; return o; }
+    const a = avgOf(dev.id, r.basis).avg, pd = a != null && a > 0 ? a / MONTH : 0;
+    const est = d => v + pd * Math.max(0, (d - lr.dt) / DAY), now = Math.round(est(t));
+    const reach = pd > 0 && target > v ? new Date(lr.dt.getTime() + (target - v) / pd * DAY) : null;
+    if (v >= target) { o.st = 'over'; o.label = '已超過'; o.sub = `上次抄表 ${fmt(v)} 張（${esc(lr.date)}），已超過 ${fmt(v - target)} 張・${tail}`; return o; }
+    o.st = est(vis.vd) >= target - lead || est(vis.after) >= target ? 'due' : 'wait';
+    o.sub = `目前約 ${fmt(now)} 張（推估）・${now >= target ? `可能已超過 ${fmt(now - target)} 張` : `差 ${fmt(target - now)} 張`}${reach ? (reach - t > 3650 * DAY ? '・照目前印量，10 年以上才會到' : `・預計 ${ymOf(reach)}到`) : '・近六個月讀數不足，還不能預估月份'}・${tail}`;
+    return o;
+  }
+  if (r.type === 'date') {
+    const d = toDate(r.date), lead = Math.max(0, +r.lead || 0), days = daysBetween(t, d);
+    o.title = `${r.task || ''}：${r.date.replace(/-/g, '/')} 更換`;
+    const tail = `提前 ${lead} 天開始提醒${r.yearly ? '・每年重複' : ''}`;
+    if (days < 0) { o.st = 'over'; o.sub = `已過 ${-days} 天・${tail}`; return o; }
+    o.st = days <= lead || d < vis.after ? 'due' : 'wait';
+    o.sub = `${days === 0 ? '就是今天' : `還有 ${days} 天`}・${tail}`;
+    return o;
+  }
+  // cycle
+  const cm = cycCompanyMonths(dev, r.item), months = Number.isInteger(r.months) && r.months > 0 ? r.months : cm;
+  const isCo = cycIsCompanyItem(dev, r.item);
+  const src = r.syn ? '公司統一設定' : (isCo ? (Number.isInteger(r.months) && r.months > 0 ? `這台另外設定（公司統一是${cm ? `每 ${cm} 個月` : '不提醒'}）` : '公司統一設定') : '這台自訂項目');
+  o.title = months ? `${r.item}：每 ${months} 個月換一次` : `${r.item}：不提醒`;
+  if (r.off) { o.st = 'off'; o.sub = '這台另外設定為不提醒'; return o; }
+  if (!months) { o.st = 'off'; o.label = '不提醒'; o.sub = '公司統一設定目前是不提醒'; return o; }
+  const last = cycLastOf(dev, r);
+  if (!last) { o.st = 'nodata'; o.label = '沒有更換紀錄'; o.sub = `${src}・還沒有更換紀錄（可按「${r.syn ? '這台另外設定' : '編輯'}」填上次更換日）`; return o; }
+  const next = addMonthsD(toDate(last), months);
+  if (t >= next) { const late = (t.getFullYear() - next.getFullYear()) * 12 + t.getMonth() - next.getMonth(); o.st = 'over'; o.sub = `${src}・上次換 ${esc(last)}・原訂 ${ymOf(next)}${late > 0 ? `，已過 ${late} 個月` : ''}`; return o; }
+  o.st = next < vis.after || daysBetween(t, next) <= REM_CYC_LEAD_DAYS ? 'due' : 'wait';
+  o.sub = `${src}・上次換 ${esc(last)}・下次 ${ymOf(next)}`;
+  return o;
+}
+const REM_ORDER = {over: 0, due: 1, wait: 2, nodata: 3, off: 4, done: 5};
+function devRemInfos(dev) {
+  const t = today();
+  return devRems(dev).map(r => remInfo(dev, r))
+    .filter(o => o.st !== 'done' || (o.r.done && remOkDate(o.r.done.at) && daysBetween(toDate(o.r.done.at), t) <= REM_DONE_SHOW_DAYS))
+    .sort((a, b) => REM_ORDER[a.st] - REM_ORDER[b.st]);
+}
+const remActive = dev => devActive(dev) ? devRemInfos(dev).filter(o => o.st === 'due' || o.st === 'over') : [];
+const remTagHtml = o => { const [lb, cls] = REM_ST[o.st]; return `<span class="tag ${cls}">${esc(o.label || lb)}</span>`; };
+// 保養客戶一覽、保養行程表：設備下方的 📌
+const remNoteHtml = dev => remActive(dev).map(o => `<div class="next-note rem-note">📌 這次要更換：${esc(o.title)}</div>`).join('');
+
+let remForm = null;   // {dev, id}：id＝'new'、自己的提醒 id、或 'd:項目'（公司統一的定期更換，要在這台另外設定）
+function remFormOpen(devId, id) { if (!curStaff()) return toast('請先登入'); remForm = {dev: devId, id}; remOpen.add(devId); render(); }
+function remFormClose() { remForm = null; render(); }
+const segHtml = (name, opts, on, extra) => `<div class="seg">${opts.map(([v, lb]) => `<label class="seg-b"><input type="radio" name="${name}" value="${esc(v)}" ${v === on ? 'checked' : ''} ${extra || ''}><span>${esc(lb)}</span></label>`).join('')}</div>`;
+function remFormHtml(dev) {
+  if (!remForm || remForm.dev !== dev.id) return '';
+  const own = remsOf(dev), isNew = remForm.id === 'new', syn = String(remForm.id).startsWith('d:');
+  const r = isNew ? null : syn ? (own.find(x => x.type === 'cycle' && x.item === remForm.id.slice(2)) || {type: 'cycle', item: remForm.id.slice(2), months: null}) : own.find(x => x.id === remForm.id);
+  if (!isNew && !r) return '';
+  const isP = isPrint(dev), odor = isOdorDev(dev);
+  const types = isP ? [['count', '張數到了換'], ['date', '指定日期換']] : odor ? [['cycle', '每隔幾個月換'], ['date', '指定日期換']] : [['date', '指定日期換']];
+  const ty = r ? r.type : types[0][0];
+  const cur = currentEstimate(dev.id);
+  const estLine = isP && cur ? `目前約：黑白 ${fmt(Math.round(cur.bw))} 張${dev.hasColor ? `・彩色 ${fmt(Math.round(cur.color))} 張` : ''}（推估）` : '';
+  const basisOpts = [['bw', '黑白'], ...(dev.hasColor ? [['color', '彩色']] : []), ['total', '合計']];
+  const coItems = odor ? odorItems(dev.kind).cons.filter(x => !x.off) : [];
+  const isCoItem = r && r.type === 'cycle' && coItems.some(x => x.name === r.item);
+  const cm = r && r.type === 'cycle' ? cycCompanyMonths(dev, r.item) : 0;
+  const followCo = r && r.type === 'cycle' && isCoItem && !(Number.isInteger(r.months) && r.months > 0);
+  const title = syn || isCoItem ? `${esc(r.item)}的更換提醒｜${esc(dev.model || '')}` : `${isNew ? '新增耗材更換提醒' : '修改耗材更換提醒'}｜${esc(dev.model || '')}${isP ? (dev.hasColor ? '（彩色）' : '（黑白）') : ''}`;
+  const cycFields = (syn || isCoItem) ? `
+      <div><label>多久換一次</label>${segHtml('follow', [['co', `照公司設定（${cm ? `${cm} 個月` : '不提醒'}）`], ['own', '這台另外設定']], followCo ? 'co' : 'own', 'onchange="this.form.dataset.follow=this.value"')}</div>
+      <div class="rf-own"><label>這台每幾個月</label><input name="months" type="number" min="1" max="120" step="1" value="${!followCo && r.months ? esc(String(r.months)) : ''}"></div>
+      <div><label>上次換（選填，沒有更換紀錄時才需要）</label><input name="last" type="date" value="${r && remOkDate(r.last) ? esc(r.last) : ''}"></div>
+      <div><label style="display:flex;gap:6px;align-items:center;font-weight:400"><input type="checkbox" name="off" value="1" ${r && r.off ? 'checked' : ''} style="width:auto"> 這台不提醒</label></div>`
+    : `
+      <div class="rf-cycle"><label>換什麼</label>${coItems.length ? segHtml('itemPick', [...coItems.map(x => [x.name, x.name]), ['__own', '自己填寫']], r && r.type === 'cycle' ? (coItems.some(x => x.name === r.item) ? r.item : '__own') : '__own', 'onchange="this.form.dataset.pick=this.value"') : '<input type="hidden" name="itemPick" value="__own">'}</div>
+      <div class="rf-cycle rf-ownitem"><label>項目名稱</label><input name="item" maxlength="${ITEM_MAX}" value="${r && r.type === 'cycle' ? esc(r.item) : ''}" placeholder="例：臭氧管"></div>
+      <div class="rf-cycle"><label>每幾個月換一次</label><input name="months" type="number" min="1" max="120" step="1" value="${r && r.type === 'cycle' && r.months ? esc(String(r.months)) : ''}"></div>
+      <div class="rf-cycle"><label>上次換（選填）</label><input name="last" type="date" value="${r && r.type === 'cycle' && remOkDate(r.last) ? esc(r.last) : ''}"></div>`;
+  const pick0 = r && r.type === 'cycle' ? (coItems.some(x => x.name === r.item) ? r.item : '__own') : '__own';
+  const body = (syn || isCoItem) ? `<input type="hidden" name="type" value="cycle"><input type="hidden" name="item" value="${esc(r.item)}"><div class="form-row" style="margin-top:10px">${cycFields}</div>` : `
+    <div style="margin:10px 0 4px" class="muted">什麼時候換</div>${types.length > 1 ? segHtml('type', types, ty, 'onchange="this.form.dataset.type=this.value"') : `<input type="hidden" name="type" value="${ty}">`}
+    <div class="form-row" style="margin-top:10px">
+      <div class="rf-count"><label>看哪個張數</label>${segHtml('basis', basisOpts, r && r.type === 'count' ? r.basis : 'bw')}</div>
+      <div class="rf-count"><label>到幾張</label><input name="target" inputmode="numeric" value="${r && r.type === 'count' ? esc(String(r.target)) : ''}" placeholder="例：1000000"></div>
+      <div class="rf-count"><label>提前幾張提醒</label><input name="lead" inputmode="numeric" value="${r && r.type === 'count' ? esc(String(r.lead || 0)) : '5000'}"></div>
+      <div class="rf-date"><label>日期</label><input name="date" type="date" value="${r && r.type === 'date' ? esc(r.date) : ''}"></div>
+      <div class="rf-date"><label>提前幾天提醒</label><input name="leadDays" inputmode="numeric" value="${r && r.type === 'date' ? esc(String(r.lead || 0)) : '30'}"></div>
+      ${odor ? cycFields : ''}
+      <div class="rf-task" style="grid-column:1/-1"><label>要更換的耗材／零件</label><input name="task" maxlength="${REM_TASK_MAX}" value="${r && r.task ? esc(r.task) : ''}" placeholder="例：定影器、轉印帶、大保養套件"></div>
+      <div class="rf-count"><label>完成後</label>${segHtml('repeat', [['no', '不重複'], ['every', '每隔幾張再提醒']], r && r.type === 'count' && +r.every > 0 ? 'every' : 'no', 'onchange="this.form.dataset.repeat=this.value"')}</div>
+      <div class="rf-count rf-every"><label>每隔幾張</label><input name="every" inputmode="numeric" value="${r && r.type === 'count' && +r.every > 0 ? esc(String(r.every)) : ''}" placeholder="例：300000"></div>
+      <div class="rf-date"><label style="display:flex;gap:6px;align-items:center;font-weight:400"><input type="checkbox" name="yearly" value="1" ${r && r.type === 'date' && r.yearly ? 'checked' : ''} style="width:auto"> 每年重複</label></div>
+    </div>${estLine ? `<div class="muted rf-count" style="font-size:13px">${estLine}</div>` : ''}`;
+  return `<form class="rem-form rf" data-type="${esc(ty)}" data-repeat="${r && r.type === 'count' && +r.every > 0 ? 'every' : 'no'}" data-follow="${followCo ? 'co' : 'own'}" data-pick="${esc(pick0)}" onsubmit="saveRem(event,'${esc(dev.id)}','${esc(remForm.id)}')">
+    <b>${title}</b>${body}
+    <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="primary" type="submit">存提醒</button><button class="ghost" type="button" onclick="remFormClose()">取消</button></div></form>`;
+}
+function saveRem(e, devId, rid) {
+  e.preventDefault();
+  const me = curStaff(); if (!me) return toast('請先登入');
+  const dev = S.devices.find(d => d.id === devId && devVisible(d)); if (!dev) return toast('找不到設備');
+  const f = new FormData(e.target), g = k => String(f.get(k) == null ? '' : f.get(k)).trim();
+  const own = remsOf(dev), syn = rid.startsWith('d:');
+  const old = rid === 'new' ? null : syn ? own.find(x => x.type === 'cycle' && x.item === rid.slice(2)) : own.find(x => x.id === rid);
+  if (rid !== 'new' && !syn && !old) return toast('找不到這則提醒');
+  const type = g('type');
+  if (!['count', 'date', 'cycle'].includes(type)) return toast('請選提醒的類型');
+  if (type === 'count' && !isPrint(dev)) return toast('只有事務設備可以設張數提醒');
+  if (type === 'cycle' && !isOdorDev(dev)) return toast('只有除味設備可以設定期更換');
+  const task = remTxt(g('task'));
+  let r = {id: old ? old.id : 'r' + uid() + uid(), type, created: old && old.created ? old.created : {at: iso(today()), by: me.name}};
+  if (type === 'count') {
+    const basis = g('basis'); if (!REM_BASIS[basis] || (basis === 'color' && !dev.hasColor)) return toast('請選要看哪個張數');
+    const target = remInt(g('target'), 1, 999999999); if (target == null) return toast('「到幾張」請填 1 以上的整數');
+    const lead = remInt(g('lead') || '0', 0, 999999999); if (lead == null || lead >= target) return toast('「提前幾張提醒」請填整數，而且要小於「到幾張」');
+    const every = g('repeat') === 'every' ? remInt(g('every'), 1, 999999999) : 0; if (every == null) return toast('「每隔幾張」請填 1 以上的整數');
+    if (!task) return toast('請填「要更換的耗材／零件」');
+    Object.assign(r, {basis, target, lead, every, task, hist: old && Array.isArray(old.hist) ? old.hist : []});
+  } else if (type === 'date') {
+    const date = g('date'); if (!remOkDate(date)) return toast('請選日期');
+    const lead = remInt(g('leadDays') || '0', 0, 365); if (lead == null) return toast('「提前幾天提醒」請填 0～365 的整數');
+    if (!task) return toast('請填「要更換的耗材／零件」');
+    Object.assign(r, {date, lead, yearly: f.get('yearly') === '1', task, hist: old && Array.isArray(old.hist) ? old.hist : []});
+  } else {
+    const pick = g('itemPick'), item = (syn ? rid.slice(2) : (pick && pick !== '__own' ? pick : g('item'))).trim().slice(0, ITEM_MAX);
+    if (!item) return toast('請填要換的項目名稱');
+    const co = cycIsCompanyItem(dev, item), follow = co && g('follow') === 'co';
+    const months = follow ? null : remInt(g('months'), 1, 120);
+    if (!follow && months == null && f.get('off') !== '1') return toast('「每幾個月換一次」請填 1～120 的整數');
+    const last = g('last'); if (last && !remOkDate(last)) return toast('上次更換日期格式不對');
+    if (last && last > iso(today())) return toast('上次更換日期不能是未來的日期');
+    const dup = own.find(x => x.type === 'cycle' && x.item === item && (!old || x.id !== old.id)); if (dup) return toast(`「${item}」已經有提醒了，請直接修改那一則`);
+    Object.assign(r, {item, months, off: f.get('off') === '1', last: last || '', task: '', hist: old && Array.isArray(old.hist) ? old.hist : []});
+  }
+  dev.rems = (Array.isArray(dev.rems) ? dev.rems : []).filter(x => !(old && x && x.id === old.id));
+  dev.rems.push(r);
+  logOp(old ? '修改耗材更換提醒' : '新增耗材更換提醒', `${dev.model || ''}｜${remInfo(dev, r).title}`);
+  remForm = null; save(); toast(old ? '提醒已修改' : '提醒已新增'); render();
+}
+function delRem(devId, rid) {
+  if (!isAdmin()) return toast('只有管理者可以刪除提醒');
+  const dev = S.devices.find(d => d.id === devId); if (!dev) return;
+  const r = remsOf(dev).find(x => x.id === rid); if (!r) return;
+  const t = remInfo(dev, r).title;
+  if (!confirmThrice(`刪除提醒「${t}」？`, rid)) return;
+  dev.rems = (dev.rems || []).filter(x => !(x && x.id === rid));
+  logOp('刪除耗材更換提醒', `${dev.model || ''}｜${t}`); remForm = null; save(); toast('提醒已刪除'); render();
+}
+function resetCycRem(devId, item) {
+  if (!curStaff()) return toast('請先登入');
+  const dev = S.devices.find(d => d.id === devId && devVisible(d)); if (!dev) return;
+  dev.rems = (dev.rems || []).filter(x => !(x && x.type === 'cycle' && x.item === item));
+  logOp('耗材更換提醒改回公司設定', `${dev.model || ''}｜${item}`); remForm = null; save(); toast(`「${item}」已改回公司統一設定`); render();
+}
+// 設備上的「耗材更換提醒」區（設備卡展開、完整設備紀錄都用這個）
+function devRemHtml(dev) {
+  const infos = devRemInfos(dev), me = !!curStaff(), act = devActive(dev);
+  const odor = isOdorDev(dev), noRem = odor ? odorItems(dev.kind).cons.filter(x => !x.off && !x.months).map(x => x.name) : [];
+  const btn = (txt, fn) => `<button class="ghost rem-sm" type="button" onclick="${fn}">${txt}</button>`;
+  const item = o => { const r = o.r, isCo = r.type === 'cycle' && cycIsCompanyItem(dev, r.item);
+    let a = '';
+    if (me && act) {
+      if (r.syn) a = btn('這台另外設定', `remFormOpen('${esc(dev.id)}','d:${esc(r.item)}')`);
+      else if (isCo) a = btn('編輯', `remFormOpen('${esc(dev.id)}','d:${esc(r.item)}')`) + btn('改回公司設定', `resetCycRem('${esc(dev.id)}','${esc(r.item)}')`);
+      else if (o.st !== 'done') a = btn('編輯', `remFormOpen('${esc(dev.id)}','${esc(r.id)}')`);
+      if (!r.syn && !isCo && isAdmin()) a += btn('刪除', `delRem('${esc(dev.id)}','${esc(r.id)}')`);
+    }
+    return `<div class="rem-item dev-rem-item" data-rem="${esc(r.id)}" data-st="${o.st}"><div class="dri-h">${remTagHtml(o)}${a ? `<span class="dri-a">${a}</span>` : ''}</div>
+      <div class="dri-t">${esc(o.title)}</div><div class="muted dri-s">${o.sub}</div></div>`; };
+  return `<div class="dev-rem" data-devrem="${esc(dev.id)}">
+    <div class="dri-top"><b>耗材更換提醒（${infos.filter(o => o.st !== 'done').length}）</b>${me && act && !(remForm && remForm.dev === dev.id) ? `<button class="primary" type="button" onclick="remFormOpen('${esc(dev.id)}','new')">＋ 新增更換提醒</button>` : ''}</div>
+    ${!act ? '<div class="muted" style="margin:6px 0">設備已停用，提醒暫停。</div>' : ''}
+    ${remFormHtml(dev)}
+    ${infos.length ? infos.map(item).join('') : `<div class="muted" style="margin:6px 0">還沒有設定耗材更換提醒。${isPrint(dev) ? '例：定影器在黑白張數到 1,000,000 張時更換。' : isOdorDev(dev) ? '例：臭氧管每 6 個月換一次。' : ''}</div>`}
+    ${noRem.length ? `<div class="muted" style="font-size:13px;margin-top:6px">${esc(noRem.join('、'))}沒有設定更換提醒（每次保養都換）。</div>` : ''}</div>`;
+}
+// 新增保養紀錄表單最上面：這台這次要處理的事
+function remBannerHtml(dev) {
+  const list = remActive(dev); if (!list.length) return '';
+  const rows = list.map(o => { const r = o.r, viaCons = r.type === 'cycle' && consNamesOf(dev).includes(r.item);
+    return viaCons ? `<div class="rb-i">• ${esc(o.title)}　${remTagHtml(o)}<div class="muted" style="font-size:13px">換了就在下方「耗材更換」勾選「${esc(r.item)}」，存檔後自動重新起算。</div></div>`
+      : `<label class="rb-i rb-ck"><input type="checkbox" name="remDone" value="${esc(r.id)}"><span>${esc(o.title)}　${remTagHtml(o)}<br><span class="muted" style="font-size:13px">${o.sub}</span></span></label>`; }).join('');
+  return `<div class="rem-banner"><div class="rb-h">📌 這台這次有 ${list.length} 項耗材要更換</div>${rows}
+    <div class="muted" style="font-size:12px;margin-top:6px">這次換了就打勾，存檔後完成並記在這筆保養紀錄上；設成重複的會自動排下一次。沒換就不要勾，下次保養會再提醒。</div></div>`;
+}
+const consNamesOf = dev => isOdorDev(dev) ? odorItems(dev.kind).cons.filter(x => !x.off).map(x => x.name) : [];
+// 存檔後：把勾選的提醒結案（重複的排下一次）
+function remComplete(dev, ids, logId, date) {
+  if (!Array.isArray(ids) || !ids.length) return 0;
+  const me = curStaff(), by = me ? me.name : '', now = remOkDate(date) ? date : iso(today());
+  let n = 0; const titles = [];
+  remsOf(dev).forEach(r => {
+    if (!ids.includes(r.id) || r.done) return;
+    titles.push(remInfo(dev, r).title.slice(0, 80));
+    const h = {at: now, by, logId};
+    if (r.type === 'count') {
+      if (+r.every > 0) { r.hist = (Array.isArray(r.hist) ? r.hist : []).concat([Object.assign(h, {target: +r.target})]).slice(-50); r.target = +r.target + +r.every; }
+      else r.done = h;
+    } else if (r.type === 'date') {
+      if (r.yearly) { r.hist = (Array.isArray(r.hist) ? r.hist : []).concat([Object.assign(h, {date: r.date})]).slice(-50); const d = toDate(r.date); r.date = iso(addMonthsD(d, 12)); }
+      else r.done = h;
+    } else { r.hist = (Array.isArray(r.hist) ? r.hist : []).concat([h]).slice(-50); }
+    n++;
+  });
+  if (n) { logOp('完成耗材更換提醒', `${dev.model || ''}｜${titles.join('；')}（${now}）`); const lg = S.logs.find(x => x.id === logId); if (lg) lg.remDone = titles; }
+  return n;
+}
 /* ===== V88：手機存檔時記一次位置（不做全天追蹤） =====
    條件：觸控手機／平板＋紀錄日期是今天（事後補登不記）。存檔完成後才去抓位置，抓不到也不影響存檔。
    存在紀錄上：l.geo = {lat, lng, acc（誤差公尺）, at} 或 {err: denied|timeout|unavailable|unsupported, at}。
@@ -1030,6 +1317,7 @@ function logFormHtml(dev, l, o) {
   const countsOn = l ? l.extra !== true : logCountsDefault(dev.id, iso(today()));   // V79：新紀錄依日期帶預設；修改舊紀錄照紀錄上的設定
   return `${o.banner || ''}${stAlert}<form${o.formId ? ` id="${o.formId}"` : ''} data-edit="${l ? 1 : 0}" onsubmit="${o.onsubmit}">
     <input type="hidden" name="deviceId" value="${sv(dev.id)}">
+    ${!l && devActive(dev) ? remBannerHtml(dev) : ''}
     <div class="form-row cnt-row">
       <div><label>日期（可選過去日期補登）</label><input type="date" name="date" min="2000-01-01" max="${iso(today())}" value="${sv(l ? l.date : iso(today()))}" onchange="logDateSync(this)" required></div>
       ${isPrint(dev) ? `<div><label>服務類型</label><select name="type" onchange="logTypeHint(this)">${[...TYPES, ...(l && l.type && !TYPES.includes(l.type) ? [l.type] : [])].map(t => `<option ${(l ? l.type : TYPES[0]) === t ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></div>` : ''}
@@ -1261,6 +1549,7 @@ function logDetailCoreHtml(dev, v, mm, ro) {
   return `<div class="hd-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:12px">${grid}</div>
     <div style="margin-top:12px"><div class="muted" style="font-size:12px">系統提示</div>${alerts}</div>
     <div style="margin-top:10px"><div class="muted" style="font-size:12px">本次更換耗材</div>${evs}</div>
+    ${Array.isArray(v.remDone) && v.remDone.length ? `<div style="margin-top:10px"><div class="muted" style="font-size:12px">本次完成的耗材更換提醒</div>${v.remDone.filter(x => typeof x === 'string').map(x => `<span class="tag t-ok">${esc(x)}</span>`).join(' ')}</div>` : ''}
     ${tx('服務紀錄', v.serviceRecord)}${tx('客戶交代事宜', v.customerInstruction)}${tx('下回保養提醒', v.nextNote, 1)}${tx('耗材庫存', v.consumableStock)}
     ${tx('採購信號', v.purchaseSignal, 1)}${tx('備註', v.note, 1)}${tx('主訴（客戶反映）', v.complaint, 1)}${tx('處置與建議', v.treatment, 1)}${tx('主管意見', v.supOpinion, 1)}
     ${geoLineHtml(v, dev)}
@@ -3544,7 +3833,7 @@ function planMonthHtml() {
       <td class="ck"><button type="button" class="ck-btn" title="${tip}" aria-label="完成" ${future ? 'disabled' : `onclick="togglePlanDone('${r.d.id}','${mStr}')"`}>${box}</button></td><td>${seq}</td>
       <td><b>${esc(c.name || '（未指定）')}</b>${c.contact ? `<div>${esc(c.contact)}</div>` : ''}${c.phone ? `<div>☎ ${esc(c.phone)}</div>` : ''}${c.phone2 ? `<div>備用 ☎ ${esc(c.phone2)}</div>` : ''}</td>
       <td>${esc(c.address || '—')}</td>
-      <td>${esc(KIND[r.d.kind])}　${esc(r.d.brand || '')} ${esc(r.d.model || '')}${nextNoteHtml(r.d, mStr)}</td>
+      <td>${esc(KIND[r.d.kind])}　${esc(r.d.brand || '')} ${esc(r.d.model || '')}${nextNoteHtml(r.d, mStr)}${mStr === curKey ? remNoteHtml(r.d) : ''}</td>
       <td>${esc(r.d.location || '—')}</td>
       <td>${esc(r.label)}</td>
       <td>${r.last || '—'}</td>
@@ -4012,7 +4301,7 @@ function dueRemCell(d, items) {
 }
 function dueUnitHtml(u, multi, cg) {
   const c = u.c, nowKey = planKeyOf(new Date(today().getFullYear(), today().getMonth(), 1));
-  const devRows = u.rs.map(r => `<tr data-duedev="${esc(r.d.id)}"><td>${kindTag(r.d)} <b>${esc(r.d.model || '—')}</b><div class="muted">${esc(r.d.location || '—')}</div>${nextNoteHtml(r.d, nowKey)}</td><td data-lb="週期">${esc(r.label)}</td><td data-lb="上次保養">${r.last || '—'}</td>
+  const devRows = u.rs.map(r => `<tr data-duedev="${esc(r.d.id)}"><td>${kindTag(r.d)} <b>${esc(r.d.model || '—')}</b><div class="muted">${esc(r.d.location || '—')}</div>${nextNoteHtml(r.d, nowKey)}${remNoteHtml(r.d)}</td><td data-lb="週期">${esc(r.label)}</td><td data-lb="上次保養">${r.last || '—'}</td>
         <td data-lb="本月狀態">${dueStTag(r)}</td><td data-lb="提醒">${dueRemCell(r.d, reminderItems(r.d, cg))}</td><td data-lb="指定擔當">${asgLabelHtml(r.d)}</td></tr>${remRowHtml(r.d, 6)}`).join('');
   const hd = multi ? `<div class="due-unit-h"><b>${esc(c.name)}</b>${c.address ? `<span class="muted">${esc(c.address)}</span>` : ''}${c.contact ? `<span class="muted">聯絡人：${esc(c.contact)}</span>` : ''}
       <span class="muted">${u.total} 台｜已保養 ${dnCell(u.n.done, 'dn-ok')}　未保養 ${dnCell(u.n.todo, 'dn-un')}　逾期 ${dnCell(u.n.overdue, 'dn-od')}</span></div>` : '';
@@ -4233,10 +4522,12 @@ function saveAssignees(e) {
 let odorCfgOpen = false;
 function odorItemsHtml() {
   if (!isAdmin()) return '';
-  const list = (k, key, items) => items.map((x, i) => `<div style="display:flex;gap:8px;align-items:center;margin:4px 0">
-      <input name="${key}n_${i}" maxlength="${ITEM_MAX}" value="${esc(x.name)}" style="max-width:220px">
+  const mIn = (nm, v) => `<span style="display:flex;gap:4px;align-items:center;white-space:nowrap">每 <input name="${nm}" type="number" min="0" max="120" step="1" value="${v ? esc(String(v)) : ''}" placeholder="—" style="width:68px"> 個月</span>`;
+  const list = (k, key, items) => items.map((x, i) => `<div class="oi-row">
+      <input name="${key}n_${i}" maxlength="${ITEM_MAX}" value="${esc(x.name)}">${mIn(`${key}m_${i}`, x.months)}
       <label style="display:flex;gap:6px;align-items:center;margin:0"><input type="checkbox" name="${key}o_${i}" value="1" ${x.off ? 'checked' : ''}> 停用</label></div>`).join('')
-    + `<div style="display:flex;gap:8px;align-items:center;margin:4px 0"><input name="${key}new" maxlength="${ITEM_MAX}" placeholder="新增項目（選填）" style="max-width:220px"></div>`;
+    + `<div class="oi-row"><input name="${key}new" maxlength="${ITEM_MAX}" placeholder="新增項目（選填）">${mIn(`${key}newm`, 0)}<span></span></div>`;
+  const useN = k => { const ds = S.devices.filter(d => d.kind === k && devActive(d)); return {n: ds.length, own: ds.filter(d => remsOf(d).some(r => r.type === 'cycle' && odorItems(k).cons.some(c => c.name === r.item))).length}; };
   const forms = ODOR_KINDS.map(k => {
     const it = odorItems(k);
     return `<form onsubmit="saveOdorItems(event,'${k}')" data-kind="${k}" style="border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;margin:10px 0">
@@ -4244,11 +4535,13 @@ function odorItemsHtml() {
       <input type="hidden" name="consN" value="${it.cons.length}">
       <div class="form-row" style="margin:6px 0 0;align-items:start">
         <div><label>服務選項（固定，不可修改）</label><div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap">${ODOR_SVC_FIXED.map(n => `<span class="tag t-gray">${esc(n)}</span>`).join('')}</div></div>
-        <div><label>耗材更換項目</label>${list(k, 'c', it.cons)}</div></div>
+        <div><label>耗材更換項目　<span class="muted" style="font-weight:400">多久提醒換一次（空白＝不提醒）</span></label>${list(k, 'c', it.cons)}
+          <div class="muted" style="font-size:13px;margin-top:4px">${(u => `套用到這類全部 ${u.n} 台${u.own ? `，其中 ${u.own} 台在設備上另外設定` : ''}。`)(useN(k))}</div></div></div>
       <button class="primary" type="submit">儲存「${esc(KIND[k])}」項目</button></form>`;
   }).join('');
   return `<details class="card sec-set" ${odorCfgOpen ? 'open' : ''} ontoggle="odorCfgOpen=this.open"><summary style="cursor:pointer;font-weight:700;font-size:16px">保養紀錄項目（除味設備）</summary>
     <p class="note">除味設備（商用空氣清淨機、臭氧機、PHI、NEX、全身除味機）的保養紀錄分「服務紀錄」與「耗材更換」兩區。服務紀錄的選項固定為「保養清潔、燈號歸復、維修、送貨、其他」，不可修改；耗材更換項目由管理者在這裡維護（可新增、改名、停用；停用的項目不再出現在表單，舊紀錄照常顯示）。勾選「已更換」只記錄在那一筆保養紀錄上，不會扣庫存，也不會連動事務設備的耗材管理。</p>
+    <p class="note">V89 耗材更換提醒：耗材項目旁的「每幾個月」是公司統一的更換提醒週期（例：電漿濾網每 12 個月），套用到這類全部設備；個別設備可在設備的「耗材更換提醒」按「這台另外設定」。保養紀錄勾了這個耗材，就從那天重新起算。空白＝不提醒（例：每次都換的前置濾網）。</p>
     ${forms}</details>`;
 }
 function saveOdorItems(e, kind) {
@@ -4258,16 +4551,18 @@ function saveOdorItems(e, kind) {
   const f = new FormData(e.target), cut = v => String(v || '').trim().slice(0, ITEM_MAX);
   const read = (key, n) => {
     const out = [];
-    for (let i = 0; i < n; i++) { const name = cut(f.get(`${key}n_${i}`)); if (name) out.push({name, off: f.get(`${key}o_${i}`) === '1'}); }
-    const nw = cut(f.get(`${key}new`)); if (nw) out.push({name: nw, off: false});
+    const mo = v => { const x = String(v == null ? '' : v).trim(); if (!x) return 0; const n = Number(x); return Number.isInteger(n) && n >= 0 && n <= 120 ? n : NaN; };
+    for (let i = 0; i < n; i++) { const name = cut(f.get(`${key}n_${i}`)); if (name) out.push({name, off: f.get(`${key}o_${i}`) === '1', months: mo(f.get(`${key}m_${i}`))}); }
+    const nw = cut(f.get(`${key}new`)); if (nw) out.push({name: nw, off: false, months: mo(f.get(`${key}newm`))});
     return out;
   };
   const svc = ODOR_SVC_FIXED.map(n => ({name: n, off: false})), cons = read('c', Math.min(+f.get('consN') || 0, ITEM_LIST_MAX));
   { const names = cons.map(x => x.name);
     if (new Set(names).size !== names.length) return toast('耗材更換項目有重複的名稱，請修改後再儲存');
-    if (cons.length > ITEM_LIST_MAX) return toast(`耗材更換項目最多 ${ITEM_LIST_MAX} 項`); }
+    if (cons.length > ITEM_LIST_MAX) return toast(`耗材更換項目最多 ${ITEM_LIST_MAX} 項`);
+    if (cons.some(x => Number.isNaN(x.months))) return toast('「多久提醒換一次」請填 1～120 的整數月數，或留空（不提醒）'); }
   S.ui.odorItems = Object.assign({}, S.ui.odorItems && typeof S.ui.odorItems === 'object' ? S.ui.odorItems : {}, {[kind]: {svc, cons}});
-  logOp('修改保養紀錄項目', `${KIND[kind]}｜服務：${svc.map(x => x.name + (x.off ? '（停用）' : '')).join('、')}｜耗材：${cons.map(x => x.name + (x.off ? '（停用）' : '')).join('、') || '無'}`);
+  logOp('修改保養紀錄項目', `${KIND[kind]}｜服務：${svc.map(x => x.name + (x.off ? '（停用）' : '')).join('、')}｜耗材：${cons.map(x => x.name + (x.months ? `（每 ${x.months} 個月提醒）` : '') + (x.off ? '（停用）' : '')).join('、') || '無'}`);
   odorCfgOpen = true;
   save(); toast(`已儲存「${KIND[kind]}」的保養紀錄項目`); render();
 }
@@ -4615,6 +4910,7 @@ let remCgMemo = null;   // V65：畫「設備資料總覽」時只算一次耗�
 function reminderItems(dev, cg) {
   const items = [];
   if (!devActive(dev)) return items;   // V76：停用設備沒有任何提醒
+  remActive(dev).forEach(o => items.push({kind: 'rem', tag: remTagHtml(o), text: o.title}));   // V89：耗材更換提醒（到期、快到的）
   (cg || remCgMemo || consGroups()).filter(g => g.members.some(s => s.dev.id === dev.id)).forEach(g => {
     const mine = g.members.filter(s => s.dev.id === dev.id).map(s => s.c.id);
     if (!g.ok) { if (g.missing) items.push({kind: 'cons', cons: mine, tag: '<span class="tag t-info">尚未填寫庫存</span>', text: `${g.name}：尚未填寫耗材庫存，本次略過推估`}); }
@@ -4654,7 +4950,7 @@ function remCancel() { remAddDev = null; remEditLog = null; render(); }
 function remOpenFull(id) { selDev = id; devPanel = id; chartIdx = null; quickDev = null; pendingPanelScroll = true; render(); }
 function remRowHtml(d, span = 4) {
   if (!remOpen.has(d.id)) return '';
-  const items = reminderItems(d), vs = visitsOf(d.id), last = vs.length ? vs[vs.length - 1] : null;
+  const items = reminderItems(d).filter(i => i.kind !== 'rem'), vs = visitsOf(d.id), last = vs.length ? vs[vs.length - 1] : null;
   const body = items.length ? items.map(i => {
     let act = '';
     if (i.kind === 'cons') act = (i.cons || []).map(id => { const c = S.consumables.find(x => x.id === id); if (!c) return '';
@@ -4662,13 +4958,13 @@ function remRowHtml(d, span = 4) {
     else if (i.kind === 'visit' && last) act = `<button class="ghost" type="button" onclick="remStartEdit('${esc(last.id)}')">修改最近一筆服務紀錄（${esc(last.date)}）</button>`;
     else act = `<button class="ghost" type="button" onclick="remOpenFull('${esc(d.id)}')">開啟完整設備紀錄</button>`;
     return `<div class="rem-item"><div>${i.tag} ${esc(i.text)}</div>${act ? `<div class="rem-act">${act}</div>` : ''}</div>`;
-  }).join('') : '<span class="tag t-ok">目前沒有提醒</span>';
+  }).join('') : '<span class="tag t-ok">目前沒有</span>';
   const addForm = remAddDev === d.id ? `<div class="rem-form"><b>新增保養紀錄｜${esc(d.model || '')}</b>${logFormHtml(d, null, {formId: '', banner: '', onsubmit: 'addLog(event)',
     buttons: '<button class="primary" type="submit">儲存服務紀錄</button><button class="ghost" type="button" onclick="remCancel()">取消</button>'})}</div>` : '';
   const el = remEditLog ? S.logs.find(x => x.id === remEditLog && x.deviceId === d.id) : null;
   const editForm = el ? `<div class="rem-form"><b>修改服務紀錄｜${esc(el.date)}</b>${logFormHtml(d, el, {formId: '', banner: '', onsubmit: `saveLogEdit(event,'${esc(el.id)}')`,
     buttons: '<button class="primary" type="submit">儲存修改</button><button class="ghost" type="button" onclick="remCancel()">取消修改</button>'})}</div>` : '';
-  return `<tr class="rem-row" data-remrow="${esc(d.id)}"><td colspan="${span}"><b>提醒項目（${items.length}）</b>${body}${addForm}${editForm}
+  return `<tr class="rem-row" data-remrow="${esc(d.id)}"><td colspan="${span}">${devRemHtml(d)}<div style="margin-top:12px"><b>其他提醒（庫存、拜訪）</b></div>${body}${addForm}${editForm}
     <div style="margin-top:6px"><button class="ghost" type="button" onclick="toggleRem('${esc(d.id)}')">收合提醒</button></div></td></tr>`;
 }
 
@@ -4892,7 +5188,7 @@ function devRowHtml(d) {
     <td>${kindSelHtml(d)} <b>${esc(d.model || '—')}</b>${d.kindUnsure ? ' <span class="tag t-warn">類別待確認</span>' : ''}${isPrint(d) ? (d.hasColor ? '・彩色' : '・黑白') : ''}${' ' + contractTag(d)}
       <div class="muted">${esc(d.brand || '')}${d.brand ? '　' : ''}${esc(d.location || '—')}　保養：${devCycLabel(d)}　擔當：${asgLabelHtml(d)}</div>${act ? '' : `<div class="muted">${stopInfoText(d)}</div>`}${newKindInfoHtml(d)}${tagsOf(d).length ? `<div>${tagChipsHtml(d)}</div>` : ''}</td>
     <td>${svTxt}</td>
-    <td class="num">${n ? `<button type="button" class="tag t-warn rem-btn" aria-expanded="${remOpen.has(d.id) ? 'true' : 'false'}" title="點一下直接展開提醒項目" onclick="toggleRem('${esc(d.id)}')">${n} ${remOpen.has(d.id) ? '▾' : '▸'}</button>` : '0'}</td>
+    <td class="num"><button type="button" class="tag ${n ? 't-warn' : 't-gray'} rem-btn" aria-expanded="${remOpen.has(d.id) ? 'true' : 'false'}" title="點一下展開提醒（可新增耗材更換提醒）" onclick="toggleRem('${esc(d.id)}')">${n} ${remOpen.has(d.id) ? '▾' : '▸'}</button></td>
     <td style="white-space:nowrap"><button class="primary" onclick="quickLog('${d.id}')">快速紀錄</button>
       <button class="ghost" onclick="startEditDev('${d.id}')">編輯設備</button></td></tr>${remRowHtml(d)}`;   // V84：設備卡上的 QR 按鈕取消（標籤列印仍在頁面上方「設備 QR 標籤列印」）
 }
@@ -5289,9 +5585,9 @@ function deviceHtml(dev) {
 }
 
 function remindHtml(dev, skipNote) {
-  const items = reminderItems(dev);
+  const items = reminderItems(dev).filter(i => i.kind !== 'rem');
   const ln = skipNote ? null : lastNoteOf(dev.id);
-  return `<div class="card sec-remind"><h2>提醒</h2>
+  return `<div class="card sec-remind"><h2>提醒</h2>${devRemHtml(dev)}<h3 style="margin:14px 0 4px;font-size:15px">其他提醒（庫存、拜訪）</h3>
     ${ln ? `<div class="next-note" id="lastNoteBox" style="font-size:14px">📌 上次交辦事項（${esc(ln.date)}${ln.who ? '・' + esc(ln.who) : ''}）：${esc(ln.t)}</div>` : ''}
     ${items.length ? items.map(i => `<div style="margin:6px 0">${i.tag} ${esc(i.text)}</div>`).join('') : '<span class="tag t-ok">目前沒有提醒</span>'}
     <p class="note">黃色為一般提醒；紅色只用於已逾期需立即備貨。只列需要處理的事項；耗材暫時無法推估的原因，請看下方「耗材管理」的說明，補齊後即自動推估。</p></div>`;
@@ -5990,6 +6286,7 @@ function addLogFrom(f, confirmed) {
   chartIdx = null; quickDev = null; remAddDev = null;
   logOp('新增服務紀錄', `${custName(dev)}｜${dev.model}｜${od ? od.svcItems.join('、') : txt('type')}${mergedPh ? `｜併入 ${mergedPh} 張當天照片` : ''}`);
   if (txt('engineer')) S.ui.lastEngineer = txt('engineer');
+  if (remComplete(dev, f.getAll('remDone').map(String), newLogId, String(f.get('date') || ''))) toast('已記錄這次更換的耗材');   // V89
   save();
   if (isGeoDevice()) geoCapture(newLogId);   // V88：手機存檔時記一次位置（補登不記）
   if (qrFocus === dev.id) { qrSaved = {dev: dev.id, date: txt('date'), photos: mergedPh, id: S.logs[S.logs.length - 1].id}; qrScrollTop = true; }   // V66

@@ -6,7 +6,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.supabase.co; connect-src 'self' https://*.supabase.co wss://*.supabase.co; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <script>if (window.top !== window.self) { document.documentElement.style.display = 'none'; }</script>
 <link rel="icon" href="data:,">
-<title>普印通 設備保養系統 v93</title>
+<title>普印通 設備保養系統 v94</title>
 <style>
 :root{--yellow:#ca8a04;--bg:#f5f6f8;--card:#fff;--ink:#1d2433;--muted:#6b7280;--line:#e5e7eb;--brand:#1f5fbf;--warn:#b45309;--danger:#b91c1c;--ok:#15803d}
 *{box-sizing:border-box}
@@ -277,7 +277,7 @@ button.rem-sm{padding:3px 10px;font-size:13px}
 a.rt-go{display:inline-block;margin:4px 6px 4px 0;background:var(--brand,#1e5fbf);color:#fff;padding:8px 14px;border-radius:6px;text-decoration:none;font-size:15px}
 @media (max-width:640px){.rt-grid{grid-template-columns:1fr}a.rt-go{display:block;text-align:center}}
 @media (max-width:640px){
-  .cnt-row>.f-color{order:1}.cnt-row>.f-bw{order:2}.cnt-row>.f-after{order:3}
+  .cnt-row>.f-color{order:1}.cnt-row>.f-bw{order:2}.cnt-row>.f-total{order:3}.cnt-row>.f-after{order:4}
   .rec-tbl{overflow-x:visible!important}.rec-tbl table{min-width:0!important;width:100%}.rec-tbl thead{display:none}
   .rec-tbl tbody,.rec-tbl tr,.rec-tbl td{display:block}
   .rec-tbl tr{border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;margin:0 0 10px;background:#fff}
@@ -335,7 +335,7 @@ a.rt-go{display:inline-block;margin:4px 6px 4px 0;background:var(--brand,#1e5fbf
 </head>
 <body>
 <header>
-  <h1>普印通 設備保養系統 <span style="font-weight:400;font-size:13px;opacity:.85">v93</span></h1>
+  <h1>普印通 設備保養系統 <span style="font-weight:400;font-size:13px;opacity:.85">v94</span></h1>
   <nav id="nav" style="display:none" aria-label="主選單">
     <button data-v="dash" class="active" onclick="go('dash')">總覽</button>
     <button data-v="plan" onclick="go('plan')">保養</button>
@@ -644,6 +644,7 @@ function okData(coll, d) {
   if (!d || typeof d !== 'object') return false;
   const f = DATE_FIELD[coll];
   if (coll === 'logs' && d.colorLarge != null && !(typeof d.colorLarge === 'number' && d.colorLarge >= 0)) return false;
+  if (coll === 'logs' && d.totalPages != null && !(typeof d.totalPages === 'number' && isFinite(d.totalPages) && d.totalPages >= 0)) return false;   // V94：總張數
   if (coll === 'consumables' && [d.stock, d.minStock].some(v => v != null && !(typeof v === 'number' && isFinite(v) && v >= 0))) return false;
   if (!f) return true;
   return typeof d[f] === 'string' && d[f].length > 0 && !isNaN(Date.parse(d[f]));
@@ -1391,7 +1392,7 @@ function logCamInfoText(dev, l) {
   return n ? `今天已拍 ${n} 張（先存在設備，儲存這筆紀錄時自動併入）。補登過去日期的紀錄不會併入。` : '照片立即上傳，已填的內容不會被清掉；儲存這筆紀錄時自動併入（日期要是今天）。';
 }
 // V49：補登過去日期時，與「日期前後相鄰」的紀錄比對；只要張數依日期不倒退即可直接存檔
-function readingIssues(dev, date, exceptId, bw, co, lg) {
+function readingIssues(dev, date, exceptId, bw, co, lg, tp) {
   const vs = visitsOf(dev.id).filter(x => x.id !== exceptId);
   const prev = f => vs.filter(x => x.date <= date && f(x) != null).pop() || null;
   const next = f => vs.find(x => x.date > date && f(x) != null) || null;
@@ -1405,6 +1406,7 @@ function readingIssues(dev, date, exceptId, bw, co, lg) {
   chk('黑白張數', bw, x => x.bw);
   chk(isLarge(dev) ? '彩色張數（含大尺寸）' : '彩色張數', co, x => colorOf(dev, x));
   if (isLarge(dev)) chk('彩色大尺寸張數', lg, x => x.colorLarge);
+  if (dev.hasColor) chk('總張數', tp, x => x.totalPages);   // V94
   return out;
 }
 // V49：依機型列出服務紀錄可登記的耗材（黑白機：黑色碳粉；彩色機：四色碳粉；兩者皆有：感光滾筒、廢粉回收盒）
@@ -1555,6 +1557,8 @@ function logFormHtml(dev, l, o) {
       ${isPrint(dev) ? `<div><label>服務類型</label><select name="type" onchange="logTypeHint(this)">${[...TYPES, ...(l && l.type && !TYPES.includes(l.type) ? [l.type] : [])].map(t => `<option ${(l ? l.type : TYPES[0]) === t ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></div>` : ''}
       ${isPrint(dev) ? `<div class="f-bw"><label>黑白張數</label><input type="number" name="bw" min="0" value="${nv('bw')}" placeholder="${!l && lr0 ? '上次 ' + fmt(lr0.bw) : '計數器黑白'}"></div>` : ''}
       ${isPrint(dev) && dev.hasColor ? `<div class="f-color"><label>彩色張數</label><input type="number" name="color" min="0" value="${nv('color')}" placeholder="${!l && lr0 && lr0.color != null && lr0.color !== '' ? '上次 ' + fmt(lr0.color) : '彩色機必填'}"></div>` : ''}
+      ${isPrint(dev) && dev.hasColor ? (() => { const lt = !l ? visitsOf(dev.id).filter(x => x.totalPages != null).pop() : null;
+        return `<div class="f-total"><label>總張數</label><input type="number" name="totalPages" min="0" value="${nv('totalPages')}" placeholder="${lt ? '上次 ' + fmt(lt.totalPages) : '機器總計數器（選填）'}"></div>`; })() : ''}
       ${isLarge(dev) ? `<div class="f-after"><label>彩色大尺寸張數</label><input type="number" name="colorLarge" min="0" value="${nv('colorLarge')}" placeholder="大尺寸計數器（未用填 0）"></div>` : ''}
       <div class="f-after"><label>擔當工程師</label>${engineerField(l ? (l.engineer || '') : undefined)}</div>
     </div>
@@ -1601,7 +1605,10 @@ function saveLogEditFrom(f, id, confirmed) {
   let bw = isP && bwRaw !== null && bwRaw !== '' ? +bwRaw : null;
   let color = isP && dev.hasColor && coRaw !== null && coRaw !== '' ? +coRaw : null;
   let colorLarge = isLarge(dev) && lRaw !== null && lRaw !== '' ? +lRaw : null;
-  if (isP && !COUNT_REQ.includes(type) && bw === 0) { bw = null; color = null; colorLarge = null; }   // V83：其他類型填 0＝本次不記錄張數
+  const tpRaw = f.get('totalPages');
+  let totalPages = isP && dev.hasColor && tpRaw !== null && tpRaw !== '' ? +tpRaw : null;   // V94
+  if (totalPages != null && !(Number.isInteger(totalPages) && totalPages >= 0 && totalPages < 1e10)) return toast('「總張數」請填 0 以上的整數');
+  if (isP && !COUNT_REQ.includes(type) && bw === 0) { bw = null; color = null; colorLarge = null; totalPages = null; }   // V83：其他類型填 0＝本次不記錄張數
   const coNew = colorOf(dev, {color, colorLarge});
   const od = isP ? null : readOdorForm(dev, f, l);
   if (od && !od.ok) return toast(od.msg);
@@ -1615,14 +1622,16 @@ function saveLogEditFrom(f, id, confirmed) {
     else if (dev.hasColor && color == null) miss.push(`彩色機沒有填彩色張數。「${type}」需要記錄正確張數；真的讀不到才選「這次確實沒有張數，仍要儲存」。`);
     else if (isLarge(dev) && color != null && colorLarge == null) other.push('已啟用彩色大尺寸張數但未填寫，本次彩色不計入平均。');
   }
-  const rIss = readingIssues(dev, date, l.id, bw, coNew, colorLarge);
+  const rIss = readingIssues(dev, date, l.id, bw, coNew, colorLarge, totalPages);
   if (rIss.length) other.push(`${rIss.join('；')}。張數應依日期遞增；若為換機或歸零，請選「仍要儲存」。`);
+  if (totalPages != null && bw != null && totalPages < bw + (coNew || 0)) other.push(`總張數 ${fmt(totalPages)} 比黑白＋彩色（${fmt(bw + (coNew || 0))}）還少，請確認是不是看錯計數器。`);
   if (l.supSigned && !isAdmin()) other.push('此紀錄已由主管簽核，修改後簽核紀錄仍保留。');
   if ((miss.length || other.length) && !confirmed) return logDlgOpen('儲存前請先確認', [...miss, ...other], other.length ? '仍要儲存' : '這次確實沒有張數，仍要儲存', '回去修改', () => saveLogEditFrom(f, id, true));
   const other2 = txt('consOther').slice(0, 300);
   commitStock(dev, stk.changes);
   commitNewCats(dev, ncs, txt('date'));
   if (od) Object.assign(l, {svcItems: od.svcItems, consRepl: od.consRepl});
+  if (isP && dev.hasColor) { if (totalPages != null) l.totalPages = totalPages; else delete l.totalPages; }   // V94
   Object.assign(l, {date, type: od ? od.type : txt('type'), bw, color, colorLarge, engineer: txt('engineer'),
     serviceRecord: txt('serviceRecord'), customerInstruction: txt('customerInstruction'), nextNote: txt('nextNote').slice(0, 300),
     consumableStock: od ? (l.consumableStock || '') : stockText(dev, ncs, other2), consOther: other2, purchaseSignal: txt('purchaseSignal'), note: txt('note'),
@@ -1689,16 +1698,17 @@ function histPanelHtml() {
     const mms = vs.map((x, k) => visitMetrics(dev, vs, k));
     const rows = vs.map((x, k) => k).reverse().map(k => { const x = vs[k]; return `<tr class="hist-row" data-vk="${k}" data-seq="${seqNo(n, k)}" data-lid="${esc(x.id)}" onclick="openHistVisit(${k})" title="點擊查看這次服務的詳細內容" style="cursor:pointer;${histVisit === x.id || histEdit === x.id ? 'background:#eff6ff' : lastSavedLogId === x.id ? 'background:#fef9c3' : ''}">
       <td style="white-space:nowrap"><button class="ghost seq-btn" type="button" style="padding:3px 8px;white-space:nowrap" onclick="event.stopPropagation();openHistVisit(${k})">第 ${seqNo(n, k)} 筆 ›</button>${seqTag(n, k)}</td><td style="white-space:nowrap">${esc(x.date)}</td><td>${svcHtml(x)}</td>
-      ${pr ? `<td class="num">${x.bw != null ? fmt(x.bw) : '—'}</td><td class="num">${dev.hasColor && x.color != null ? fmt(x.color) : '—'}</td>${lg ? `<td class="num">${x.colorLarge != null ? fmt(x.colorLarge) : '—'}</td>` : ''}
+      ${pr ? `<td class="num">${x.bw != null ? fmt(x.bw) : '—'}</td><td class="num">${dev.hasColor && x.color != null ? fmt(x.color) : '—'}</td>${lg ? `<td class="num">${x.colorLarge != null ? fmt(x.colorLarge) : '—'}</td>` : ''}${dev.hasColor ? `<td class="num">${x.totalPages != null ? fmt(x.totalPages) : '—'}</td>` : ''}
       <td class="num" style="white-space:nowrap">${avgCellHtml(dev, mms[k])}</td>` : ''}
       <td style="white-space:nowrap">${esc(x.engineer || '—')}</td><td style="font-size:13px;white-space:pre-wrap;min-width:160px">${clip(x.serviceRecord, 50)}</td>
       <td style="font-size:13px">${clip(x.customerInstruction, 30)}</td>
       <td style="white-space:nowrap"><button class="ghost" type="button" onclick="event.stopPropagation();startHistEdit('${x.id}')">編輯</button> <button class="ghost danger del-far" type="button" onclick="event.stopPropagation();delLog('${x.id}')">刪除</button></td></tr>`; });
-    const hRow = `<thead><tr><th style="white-space:nowrap">序號<div class="muted" style="font-weight:400;font-size:11px">1＝日期最近</div></th><th>日期</th><th>服務類型</th>${pr ? `<th class="num">黑白</th><th class="num">彩色</th>${lg ? '<th class="num">彩色大尺寸</th>' : ''}<th class="num">${avgHeadOf(dev)}</th>` : ''}<th>擔當工程師</th><th>服務紀錄</th><th>客戶交代事宜</th><th>操作</th></tr></thead>`;
+    const hRow = `<thead><tr><th style="white-space:nowrap">序號<div class="muted" style="font-weight:400;font-size:11px">1＝日期最近</div></th><th>日期</th><th>服務類型</th>${pr ? `<th class="num">黑白</th><th class="num">彩色</th>${lg ? '<th class="num">彩色大尺寸</th>' : ''}${dev.hasColor ? '<th class="num">總張數</th>' : ''}<th class="num">${avgHeadOf(dev)}</th>` : ''}<th>擔當工程師</th><th>服務紀錄</th><th>客戶交代事宜</th><th>操作</th></tr></thead>`;
     const nowAvg = pr ? (() => {
-      const b = avgOf(dev.id, 'bw'), co = dev.hasColor ? avgOf(dev.id, 'color') : null;
+      const b = avgOf(dev.id, 'bw'), co = dev.hasColor ? avgOf(dev.id, 'color') : null, tpa = dev.hasColor ? avgOf(dev.id, 'tp') : null;
       const t = x => x.avg != null ? `${fmt(x.avg)} 張／月` : `<span class="muted">${esc(x.msg)}</span>`;
-      return `<div class="hist-avg" style="margin:4px 0 8px;padding:8px 10px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px">目前平均月印量（近六個月）：黑白 ${t(b)}${co ? `｜彩色${lg ? '（含大尺寸）' : ''} ${t(co)}` : ''}</div>`;
+      const tt = x => x.avg != null ? `${fmt(x.avg)} 張／月` : '<span class="muted">需兩筆以上的總張數</span>';
+      return `<div class="hist-avg" style="margin:4px 0 8px;padding:8px 10px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px">目前平均月印量（近六個月）：黑白 ${t(b)}${co ? `｜彩色${lg ? '（含大尺寸）' : ''} ${t(co)}` : ''}${tpa ? `｜總張數 ${tt(tpa)}` : ''}</div>`;
     })() : '';
     const focus = ek >= 0 ? ek : hk;
     body = `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0 6px">
@@ -1774,6 +1784,7 @@ function logDetailCoreHtml(dev, v, mm, ro) {
     ...(pr ? [kv('黑白張數', v.bw != null ? fmt(v.bw) : '—')] : []),
     ...(pr && dev.hasColor ? [kv('彩色張數', v.color != null ? fmt(v.color) : '—')] : []),
     ...(lg ? [kv('彩色大尺寸張數', v.colorLarge != null ? fmt(v.colorLarge) : '—')] : []),
+    ...(pr && dev.hasColor ? [kv('總張數', v.totalPages != null ? fmt(v.totalPages) : '—')] : []),
     ...(pr ? [kv(`本次增量（黑白${dev.hasColor ? `／彩色${lg ? '含大尺寸' : ''}` : ''}）`, sg(mm.bwDelta) + (dev.hasColor ? ' ／ ' + sg(mm.coDelta) : ''))] : []),
     ...(pr ? [kv('本期平均月印量（距上次）', mm.rate != null ? `${fmt(mm.rate)}${dev.hasColor ? ' ／ ' + (coRate != null ? fmt(coRate) : '—') : ''} 張／月` : '<span class="muted">需前一次讀數</span>')] : []),
     ...(pr ? [kv('近六個月平均月印量', mm.avgBw != null ? `${fmt(mm.avgBw)}${dev.hasColor ? ' ／ ' + (mm.avgCo != null ? fmt(mm.avgCo) : '—') : ''} 張／月` : '<span class="muted">—</span>')] : []),
@@ -1841,11 +1852,12 @@ function planCustHtml() {
       ${showCounts ? (isPrint(d) ? `<td class="num">${l.bw != null ? fmt(l.bw) : '—'}</td>
       <td class="num">${d.hasColor && l.color != null ? fmt(l.color) : '—'}</td>
       <td class="num">${isLarge(d) && l.colorLarge != null ? fmt(l.colorLarge) : '—'}</td>
-      <td class="num" style="white-space:nowrap">${avgCellHtml(d, info.get(l.id).mm)}</td>` : '<td></td><td></td><td></td><td></td>') : ''}
+      <td class="num">${d.hasColor && l.totalPages != null ? fmt(l.totalPages) : '—'}</td>
+      <td class="num" style="white-space:nowrap">${avgCellHtml(d, info.get(l.id).mm)}</td>` : '<td></td><td></td><td></td><td></td><td></td>') : ''}
       <td style="font-size:13px">${clip(l.serviceRecord, 40)}</td>
       <td style="white-space:nowrap"><button class="ghost" type="button" onclick="event.stopPropagation();startLogEdit('${l.id}')">編輯</button> <button class="ghost danger del-far" type="button" onclick="event.stopPropagation();delLog('${l.id}')">刪除</button></td></tr>`; });
-  const pHead = `<thead><tr><th style="white-space:nowrap">序號<div class="muted" style="font-weight:400;font-size:11px">${devs.length > 1 ? '各設備分別編號' : '1＝日期最近'}</div></th><th>日期</th><th>設備</th>${showCounts ? '<th class="num">黑白</th><th class="num">彩色</th><th class="num">彩色大尺寸</th><th class="num">平均月印量（黑白／彩色）</th>' : ''}<th>服務紀錄</th><th>操作</th></tr></thead>`;
-  const pTbl = rs => `<div style="overflow-x:auto"><table class="plan-log-tbl" style="min-width:${showCounts ? 1040 : 700}px">${pHead}<tbody>${rs.join('')}</tbody></table></div>`;
+  const pHead = `<thead><tr><th style="white-space:nowrap">序號<div class="muted" style="font-weight:400;font-size:11px">${devs.length > 1 ? '各設備分別編號' : '1＝日期最近'}</div></th><th>日期</th><th>設備</th>${showCounts ? '<th class="num">黑白</th><th class="num">彩色</th><th class="num">彩色大尺寸</th><th class="num">總張數</th><th class="num">平均月印量（黑白／彩色）</th>' : ''}<th>服務紀錄</th><th>操作</th></tr></thead>`;
+  const pTbl = rs => `<div style="overflow-x:auto"><table class="plan-log-tbl" style="min-width:${showCounts ? 1120 : 700}px">${pHead}<tbody>${rs.join('')}</tbody></table></div>`;
   const olderIdx = shown.findIndex(x => x.l.id === planVisit || x.l.id === editLogId);
   const logTables = pTbl(rowsArr.slice(0, HIST_SHOW))
     + (rowsArr.length > HIST_SHOW ? `<details class="plan-older" ${olderIdx >= HIST_SHOW ? 'open' : ''} style="margin-top:6px"><summary style="cursor:pointer;font-weight:600">顯示更早的 ${rowsArr.length - HIST_SHOW} 筆紀錄（點此展開）</summary>${pTbl(rowsArr.slice(HIST_SHOW))}</details>` : '');
@@ -2379,7 +2391,7 @@ const siteName = d => `${siteLabel(d)} ${contractTag(d)}<div class="muted">${esc
 function readingsOf(devId) {
   const dv = S.devices.find(x => x.id === devId);
   return visitsOf(devId).filter(l => l.bw != null)
-    .map(l => ({dt: toDate(l.date), date: l.date, bw: l.bw, color: colorOf(dv, l)}))
+    .map(l => ({dt: toDate(l.date), date: l.date, bw: l.bw, color: colorOf(dv, l), tp: dv && dv.hasColor && l.totalPages != null ? l.totalPages : null}))
     .sort((a, b) => a.dt - b.dt);
 }
 function basisOf(r, key) {
@@ -2387,6 +2399,7 @@ function basisOf(r, key) {
   if (key === 'bw') return r.bw ?? null;
   if (key === 'color') return r.color ?? null;
   if (key === 'total') return r.total != null ? r.total : (r.bw == null ? null : r.bw + (r.color || 0));
+  if (key === 'tp') return r.tp ?? null;   // V94：總張數（機器總計數器，彩色機才有；只用實際抄到的值，不拿黑白＋彩色湊）
   return null;
 }
 function lastReading(devId) {
@@ -2581,20 +2594,21 @@ function valueAt(rs, t, key, rate) {
 // 某月印量：月底計數值 − 上月底計數值；該月無抄表則整月以之前的近六個月月均估計（不跨月攤提）
 function monthVol(dev, y, m) {
   const ms = new Date(y, m, 1), me = new Date(y, m + 1, 0), t = today();
-  const out = {y, m, bw: null, color: null, src: null};
+  const out = {y, m, bw: null, color: null, tp: null, src: null};
   if (ms > t) return out;
   const rs = readingsOf(dev.id);
   const aBw = avgOf(dev.id, 'bw', ms).avg;
   const aCo = dev.hasColor ? avgOf(dev.id, 'color', ms).avg : null;
+  const aTp = dev.hasColor ? avgOf(dev.id, 'tp', ms).avg : null;   // V94
   const estOut = () => {
     if (aBw == null) return out;
     const days = (me - ms) / DAY + 1;
-    return {...out, bw: aBw * days / MONTH, color: dev.hasColor && aCo != null ? aCo * days / MONTH : null, src: 'est'};
+    return {...out, bw: aBw * days / MONTH, color: dev.hasColor && aCo != null ? aCo * days / MONTH : null, tp: aTp != null ? aTp * days / MONTH : null, src: 'est'};
   };
   if (!rs.some(r => r.dt >= ms && r.dt <= me)) return estOut();
   const endRef = me, prevEnd = new Date(y, m, 0);   // 整月：當月未過完的部分以月均推算
   const calc = key => {
-    const rate = me > t ? (key === 'bw' ? avgOf(dev.id, 'bw').avg : (dev.hasColor ? avgOf(dev.id, 'color').avg : null)) : (key === 'bw' ? aBw : aCo);
+    const rate = me > t ? (key === 'bw' ? avgOf(dev.id, 'bw').avg : (dev.hasColor ? avgOf(dev.id, key).avg : null)) : (key === 'bw' ? aBw : key === 'tp' ? aTp : aCo);
     const s = valueAt(rs, prevEnd, key, rate), e = valueAt(rs, endRef, key, rate);
     return s && e ? {d: e.v - s.v, exact: s.exact && e.exact} : null;
   };
@@ -2602,8 +2616,9 @@ function monthVol(dev, y, m) {
   if (!bw) return estOut();
   if (bw.d < 0) return {...out, src: 'err'};
   const co = dev.hasColor ? calc('color') : null;
+  const tpc = dev.hasColor ? calc('tp') : null;   // V94：總張數另外算，不影響黑白、彩色與來源判斷
   const exact = me <= t && bw.exact && (!dev.hasColor || !co || co.exact);
-  return {y, m, bw: bw.d, color: co ? co.d : null, src: exact ? 'actual' : 'mixed'};
+  return {y, m, bw: bw.d, color: co ? co.d : null, tp: tpc && tpc.d >= 0 ? tpc.d : null, src: exact ? 'actual' : 'mixed'};
 }
 const printDevs = () => S.devices.filter(d => isPrint(d) && devVisible(d) && devActive(d)).sort((a, b) => custName(a).localeCompare(custName(b), 'zh-TW') || String(a.location || '').localeCompare(String(b.location || ''), 'zh-TW'));
 const dashMonthOf = () => { const t = today(); return dashMonth || new Date(t.getFullYear(), t.getMonth(), 1); };
@@ -2955,6 +2970,7 @@ function qrRecBlockHtml(dev, v, mm) {   // V82：一筆服務紀錄的內容（�
     kv('擔當工程師', esc(v.engineer || '—')), kv('距上次', mm.gap == null ? '首次' : mm.gap + ' 天'),
     ...(pr ? [kv('黑白張數', v.bw != null ? fmt(v.bw) : '—')] : []),
     ...(pr && dev.hasColor ? [kv('彩色張數', v.color != null ? fmt(v.color) : '—')] : []),
+    ...(pr && dev.hasColor ? [kv('總張數', v.totalPages != null ? fmt(v.totalPages) : '—')] : []),
     ...(pr ? [kv('本次增量（黑白' + (dev.hasColor ? '／彩色' : '') + '）', sg(mm.bwDelta) + (dev.hasColor ? ' ／ ' + sg(mm.coDelta) : ''))] : [])
   ].join('');
   return `    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px">${grid}</div>
@@ -4854,7 +4870,8 @@ function monthTableHtml() {
       <td>${SRC_TAG[v.src] || '<span class="muted">無資料</span>'}</td>
       <td class="num">${v.bw == null ? '—' : fmt(v.bw)}</td><td>${chgTag(chgPct(v.bw, p.bw))}</td>
       <td class="num">${!d.hasColor ? '—' : v.color == null ? '—' : fmt(v.color)}</td><td>${d.hasColor ? chgTag(chgPct(v.color, p.color)) : '—'}</td>
-      <td class="num">${p.bw == null ? '—' : fmt(p.bw)}</td><td class="num">${!d.hasColor || p.color == null ? '—' : fmt(p.color)}</td></tr>`;
+      <td class="num">${p.bw == null ? '—' : fmt(p.bw)}</td><td class="num">${!d.hasColor || p.color == null ? '—' : fmt(p.color)}</td>
+      <td class="num">${!d.hasColor || v.tp == null ? '—' : fmt(v.tp)}</td></tr>`;
   }).join('');
   const tile = (label, cur, prev) => `<div class="stat"><div class="muted">${label}</div>
       <div class="n">${fmt(cur)}</div><div style="margin-top:4px">${chgTag(chgPct(cur, prev))} <span class="muted">上月 ${fmt(prev)}</span></div></div>`;
@@ -4866,8 +4883,8 @@ function monthTableHtml() {
     ${monthSumTilesHtml(sm)}
     <details style="margin-top:10px"><summary style="cursor:pointer;font-weight:600">每台明細（${devs.length} 台）</summary>
       <div style="overflow-x:auto;margin-top:8px"><table style="min-width:900px"><thead><tr><th>客戶／設備</th><th>來源</th>
-      <th class="num">本月黑白</th><th>黑白增減</th><th class="num">本月彩色</th><th>彩色增減</th><th class="num">上月黑白</th><th class="num">上月彩色</th></tr></thead>
-      <tbody>${body}</tbody></table></div></details>`
+      <th class="num">本月黑白</th><th>黑白增減</th><th class="num">本月彩色</th><th>彩色增減</th><th class="num">上月黑白</th><th class="num">上月彩色</th><th class="num">本月總張數<div class="muted" style="font-weight:400;font-size:11px">彩色機總計數器</div></th></tr></thead>
+      <tbody>${body}</tbody></table></div><p class="note" style="margin-top:6px">「本月總張數」是彩色機的總計數器（保養時選填），只顯示在這一欄，不加進上面的黑白、彩色合計。</p></details>`
       : '<div class="empty">尚無事務設備。</div>'}
     <p class="note">本欄為「平均印量」（整月）：每台 ＝（本次抄表張數 − 上次抄表張數）÷ 實際天數 × 當月天數；該月無抄表則以近六個月月均張數估計（標示「本月無抄表・以平均估計」）。當月尚未過完的部分也以月均推算，所以本月數字是整月預估，用來看整體印量上升或下降。增減 ＝ 本月相對上月的比例（≥30% 以黃色標示）。<br>
       <b>實際抄表小計</b>：只加總「這個月內真的有抄表」的設備（任何一筆有填張數的到場紀錄都算，不限保養）；<b>已抄表台數／總台數</b>：看抄表做到多少；<b>同一批設備對上月</b>：只比「本月有抄表、上月也算得出張數」的同一批設備，母體相同才公平。</p>`;
@@ -5134,7 +5151,7 @@ function logIdx() {
   const nz = x => x == null || x === '' || isNaN(+x) ? -1 : +x;
   // V54：依服務日期排序；同一天再依讀數（張數只增不減）排序，與登打先後無關
   LOGIDX.forEach(arr => arr.sort((a, b) => String(a.date || '').localeCompare(String(b.date || ''))
-    || nz(a.bw) - nz(b.bw) || nz(a.color) - nz(b.color) || nz(a.colorLarge) - nz(b.colorLarge)));
+    || nz(a.bw) - nz(b.bw) || nz(a.color) - nz(b.color) || nz(a.colorLarge) - nz(b.colorLarge) || nz(a.totalPages) - nz(b.totalPages)));
   return LOGIDX;
 }
 function visitsOf(devId) { return (logIdx().get(devId) || []).slice(); }
@@ -5750,7 +5767,7 @@ function recentRowsHtml() {
         <td>${esc(l.date)}<div class="muted">${svcHtml(l)}</div></td>
         <td style="font-size:13px"><b>${esc(custName(d))}</b>　${esc(d.location || '—')}
           <div class="muted">${esc(KIND[d.kind])} ${esc(d.model)}　擔當工程師：${esc(l.engineer || '—')}</div>
-          ${l.bw != null ? `<div class="muted">黑白 ${fmt(l.bw)}${d.hasColor && l.color != null ? ` ／ 彩色 ${fmt(l.color)}` : ''}${isLarge(d) && l.colorLarge != null ? ` ／ 彩色大尺寸 ${fmt(l.colorLarge)}` : ''}</div>` : ''}
+          ${l.bw != null ? `<div class="muted">黑白 ${fmt(l.bw)}${d.hasColor && l.color != null ? ` ／ 彩色 ${fmt(l.color)}` : ''}${isLarge(d) && l.colorLarge != null ? ` ／ 彩色大尺寸 ${fmt(l.colorLarge)}` : ''}${d.hasColor && l.totalPages != null ? ` ／ 總張數 ${fmt(l.totalPages)}` : ''}</div>` : ''}
           ${opinion}
           <div style="margin-top:6px"><button class="ghost" type="button" onclick="devHistGo('${d.id}')">歷史服務紀錄</button></div></td>
         <td style="font-size:13px;white-space:pre-wrap">${esc(l.serviceRecord || '—')}${l.customerInstruction ? `\n<span class="muted">客戶交代：${esc(l.customerInstruction)}</span>` : ''}</td>
@@ -5821,6 +5838,8 @@ function deviceHtml(dev) {
           <th>保養週期</th><td>${schedOf(dev) ? esc(schedLabel(schedOf(dev))) : devCycle(dev).label + (cycOpt(dev.cycleMonths) ? '' : '（沿用客戶原本的保養週期，儲存設備後固定）')}　${svTag}</td><th>上次服務</th><td>${sv.last || '—'}</td></tr>
       ${isPrint(dev) ? `      <tr><th>黑白月均</th><td>${avgTxt(avgOf(dev.id, 'bw'))}</td>
           <th>彩色月均</th><td>${dev.hasColor ? avgTxt(avgOf(dev.id, 'color')) : '—'}</td></tr>
+      ${dev.hasColor ? `<tr><th>總張數月均</th><td>${(() => { const a = avgOf(dev.id, 'tp'); return a.avg != null ? avgTxt(a) : '<span class="muted">需兩筆以上的總張數（保養時填「總張數」）</span>'; })()}</td>
+          <th>最近總張數</th><td>${(() => { const g = visitsOf(dev.id).filter(x => x.totalPages != null).pop(); return g ? `${fmt(g.totalPages)}（${g.date}）` : '—'; })()}</td></tr>` : ''}
       <tr><th>最近讀數</th><td>${(() => { const lv = visitsOf(dev.id).filter(x => x.bw != null).pop();
             return lv ? `黑白 ${fmt(lv.bw)}${dev.hasColor && lv.color != null ? ` ／ 彩色 ${fmt(lv.color)}` : ''}（${lv.date}）` : '—'; })()}</td>
           ${isLarge(dev) ? (() => { const g = visitsOf(dev.id).filter(x => x.colorLarge != null).pop();
@@ -5859,10 +5878,10 @@ function visitPageHtml(dev, visits, i) {
     : '<span class="muted">本次未更換耗材</span>';
   return `<div>
     <h2>第 ${seqNo(visits.length, i)} 筆｜${esc(v.date)}｜${esc(svcText(v))}${seqTag(visits.length, i)}</h2>
-    ${isPrint(dev) ? `<table style="min-width:0"><thead><tr><th>拜訪日期</th><th>服務類型</th><th class="num">黑白張數</th><th class="num">彩色張數</th>${isLarge(dev) ? '<th class="num">彩色大尺寸張數</th>' : ''}
+    ${isPrint(dev) ? `<table style="min-width:0"><thead><tr><th>拜訪日期</th><th>服務類型</th><th class="num">黑白張數</th><th class="num">彩色張數</th>${isLarge(dev) ? '<th class="num">彩色大尺寸張數</th>' : ''}${dev.hasColor ? '<th class="num">總張數</th>' : ''}
       <th class="num">本次增量（黑白 ／ 彩色${isLarge(dev) ? '含大尺寸' : ''}）</th><th class="num">距上次</th><th class="num">近六個月平均</th></tr></thead>
     <tbody><tr><td>${esc(v.date)}<div class="muted">擔當工程師：${esc(v.engineer || '—')}</div></td><td>${svcHtml(v)}</td>
-      <td class="num">${bwCell}</td><td class="num">${coCell}</td>${isLarge(dev) ? `<td class="num">${v.colorLarge != null ? fmt(v.colorLarge) : '—'}</td>` : ''}<td class="num">${deltaCell}</td>
+      <td class="num">${bwCell}</td><td class="num">${coCell}</td>${isLarge(dev) ? `<td class="num">${v.colorLarge != null ? fmt(v.colorLarge) : '—'}</td>` : ''}${dev.hasColor ? `<td class="num">${v.totalPages != null ? fmt(v.totalPages) : '—'}</td>` : ''}<td class="num">${deltaCell}</td>
       <td class="num">${m.gap == null ? '首次拜訪' : m.gap + ' 天'}</td><td class="num">${avgCell}</td></tr></tbody></table>`
     : `<table style="min-width:0"><thead><tr><th>拜訪日期</th><th>服務類型</th><th class="num">距上次</th></tr></thead>
     <tbody><tr><td>${esc(v.date)}<div class="muted">擔當工程師：${esc(v.engineer || '—')}</div></td><td>${svcHtml(v)}</td>
@@ -5915,7 +5934,7 @@ function serviceHtml(dev) {
         <td style="white-space:nowrap"><button class="ghost seq-btn" type="button" onclick="event.stopPropagation();goVisit(${k})">第 ${seqNo(n, k)} 筆</button>${seqTag(n, k)}</td>
         <td>${esc(x.date)}</td><td>${svcHtml(x)}</td>
         ${isPrint(dev) ? `<td class="num">${x.bw != null ? fmt(x.bw) : '—'}</td>
-        <td class="num">${dev.hasColor && x.color != null ? fmt(x.color) : '—'}</td>${isLarge(dev) ? `<td class="num">${x.colorLarge != null ? fmt(x.colorLarge) : '—'}</td>` : ''}
+        <td class="num">${dev.hasColor && x.color != null ? fmt(x.color) : '—'}</td>${isLarge(dev) ? `<td class="num">${x.colorLarge != null ? fmt(x.colorLarge) : '—'}</td>` : ''}${dev.hasColor ? `<td class="num">${x.totalPages != null ? fmt(x.totalPages) : '—'}</td>` : ''}
         <td class="num" style="white-space:nowrap">${avgCellHtml(dev, mm)}</td>` : ''}
         <td style="font-size:13px">${clip(x.purchaseSignal, 20)}</td>
         <td>${mm.alerts.length ? `<span class="tag t-warn">${mm.alerts.length} 則提示</span>` : '<span class="tag t-ok">無</span>'}</td>
@@ -6505,8 +6524,11 @@ function addLogFrom(f, confirmed) {
   let color = isP && dev.hasColor && coRaw !== null && coRaw !== '' ? +coRaw : null;
   const lgRaw = f.get('colorLarge');
   let colorLarge = isLarge(dev) && lgRaw !== null && lgRaw !== '' ? +lgRaw : null;
+  const tpRaw = f.get('totalPages');
+  let totalPages = isP && dev.hasColor && tpRaw !== null && tpRaw !== '' ? +tpRaw : null;   // V94：總張數（選填）
+  if (totalPages != null && !(Number.isInteger(totalPages) && totalPages >= 0 && totalPages < 1e10)) return toast('「總張數」請填 0 以上的整數');
   let zeroed = false;
-  if (isP && !COUNT_REQ.includes(type) && bw === 0) { bw = null; color = null; colorLarge = null; zeroed = true; }   // V83：其他類型填 0＝本次不記錄張數（不列入計算）
+  if (isP && !COUNT_REQ.includes(type) && bw === 0) { bw = null; color = null; colorLarge = null; totalPages = null; zeroed = true; }   // V83：其他類型填 0＝本次不記錄張數（不列入計算）
   const coComb = colorOf(dev, {color, colorLarge});
   const od = isP ? null : readOdorForm(dev, f, null);
   if (od && !od.ok) return toast(od.msg);
@@ -6520,14 +6542,15 @@ function addLogFrom(f, confirmed) {
     else if (dev.hasColor && color == null) miss.push(`彩色機沒有填彩色張數。「${type}」需要記錄正確張數；真的讀不到才選「這次確實沒有張數，仍要儲存」。`);
     else if (isLarge(dev) && color != null && colorLarge == null) other.push('已啟用彩色大尺寸張數但未填寫，本次彩色不計入平均。');
   }
-  const rIss = readingIssues(dev, txt('date'), null, bw, coComb, colorLarge);
+  const rIss = readingIssues(dev, txt('date'), null, bw, coComb, colorLarge, totalPages);
   if (rIss.length) other.push(`${rIss.join('；')}。張數應依日期遞增；若為換機或歸零，請選「仍要儲存」。`);
+  if (totalPages != null && bw != null && totalPages < bw + (coComb || 0)) other.push(`總張數 ${fmt(totalPages)} 比黑白＋彩色（${fmt(bw + (coComb || 0))}）還少，請確認是不是看錯計數器。`);   // V94
   if ((miss.length || other.length) && !confirmed) return logDlgOpen('儲存前請先確認', [...miss, ...other], other.length ? '仍要儲存' : '這次確實沒有張數，仍要儲存', '回去修改', () => addLogFrom(f, true));
   const other2 = txt('consOther').slice(0, 300);
   commitStock(dev, stk.changes);
   commitNewCats(dev, ncs, txt('date'));
   const newLogId = uid(); lastSavedLogId = newLogId;
-  S.logs.push({id:newLogId, deviceId:dev.id, createdAt: new Date().toISOString(), date:f.get('date'), type: od ? od.type : f.get('type'), bw, color, colorLarge,   // V87：createdAt＝登錄時間
+  S.logs.push({id:newLogId, deviceId:dev.id, createdAt: new Date().toISOString(), date:f.get('date'), type: od ? od.type : f.get('type'), bw, color, colorLarge, ...(totalPages != null ? {totalPages} : {}),   // V87：createdAt＝登錄時間；V94：總張數
                ...(od ? {svcItems: od.svcItems, consRepl: od.consRepl} : {}),
                engineer: txt('engineer'), serviceRecord: txt('serviceRecord'),
                customerInstruction: txt('customerInstruction'), nextNote: txt('nextNote').slice(0, 300), consumableStock: od ? '' : stockText(dev, ncs, other2), consOther: other2,
@@ -6544,10 +6567,11 @@ function addLogFrom(f, confirmed) {
   lastStockAlert = {devId: dev.id, html: stockAlertHtml(dev)};
   const zmsg = zeroed ? '　張數填 0＝本次不記錄，不列入計算。' : '';
   if (!isP) { toast(`已記錄（${txt('date')}）。${custName(dev)}｜${dev.location || ''}`); return render(); }
-  const b = avgOf(dev.id, 'bw'), c = dev.hasColor ? avgOf(dev.id, 'color') : null;
+  const b = avgOf(dev.id, 'bw'), c = dev.hasColor ? avgOf(dev.id, 'color') : null, tpa = dev.hasColor ? avgOf(dev.id, 'tp') : null;
   const parts = [];
   if (b.avg != null) parts.push(`黑白 ${fmt(b.avg)} 張／月`);
   if (c && c.avg != null) parts.push(`彩色 ${fmt(c.avg)} 張／月`);
+  if (tpa && tpa.avg != null) parts.push(`總張數 ${fmt(tpa.avg)} 張／月`);
   toast((parts.length ? `已記錄（${txt('date')}）。${siteLabel(dev)}：${parts.join('，')}` : `已記錄（${txt('date')}）。${b.msg || ''}`) + zmsg);
   render();
 }
@@ -6783,11 +6807,11 @@ function jsonOut(name, payload) {
   toast('已匯出 JSON');
 }
 function exportLogsCsv(from, to) {
-  const head = ['日期','客戶','契約','安裝地點','設備種類','品牌','機型','保養週期','服務類型','服務項目','耗材更換','擔當工程師','黑白張數','彩色張數','彩色大尺寸張數','服務紀錄','客戶交代事宜','耗材庫存','採購信號','客戶已親簽','主管已簽核','主管意見','主管簽核日','備註'];
+  const head = ['日期','客戶','契約','安裝地點','設備種類','品牌','機型','保養週期','服務類型','服務項目','耗材更換','擔當工程師','黑白張數','彩色張數','彩色大尺寸張數','總張數','服務紀錄','客戶交代事宜','耗材庫存','採購信號','客戶已親簽','主管已簽核','主管意見','主管簽核日','備註'];
   const rows = logsInRange(from, to).map(l => {
     const d = devOfLog(l) || {}; const c = S.customers.find(x => x.id === d.customerId) || {};
     return [l.date, c.name, devContract(d), d.location, d.kind ? KIND[d.kind] : '', d.brand, d.model, d.kind ? devCycLabel(d) : '', l.type, Array.isArray(l.svcItems) ? svcItemsOf(l).join('、') : '', consReplText(l), l.engineer,
-      l.bw, l.color, l.colorLarge ?? '', l.serviceRecord, l.customerInstruction, l.consumableStock, l.purchaseSignal,
+      l.bw, l.color, l.colorLarge ?? '', l.totalPages ?? '', l.serviceRecord, l.customerInstruction, l.consumableStock, l.purchaseSignal,
       l.engConfirmed ? '是' : '否', l.supSigned ? '是' : '否', l.supOpinion, l.supDate, l.note];
   });
   download(`printtown_logs_${rangeTag(from, to)}.csv`, toCsv([head, ...rows]), 'text/csv', true);
@@ -6809,16 +6833,18 @@ function monthlyRows(from, to) {
       const coEnd = inM.filter(l => colorOf(d, l) != null).pop(), coStart = before.filter(l => colorOf(d, l) != null).pop();
       const bwUse = end && start ? end.bw - start.bw : null;
       const coUse = d.hasColor && coEnd && coStart ? colorOf(d, coEnd) - colorOf(d, coStart) : null;
+      const tpEnd = d.hasColor ? inM.filter(l => l.totalPages != null).pop() : null, tpStart = d.hasColor ? before.filter(l => l.totalPages != null).pop() : null;   // V94
+      const tpUse = tpEnd && tpStart ? tpEnd.totalPages - tpStart.totalPages : null;
       const logsM = S.logs.filter(l => l.deviceId === d.id && l.date.slice(0, 7) === m);
-      out.push([m, c.name || '', d.location, KIND[d.kind], d.model, end ? end.bw : '', d.hasColor && coEnd ? colorOf(d, coEnd) : '',
-        bwUse != null && bwUse >= 0 ? bwUse : '', coUse != null && coUse >= 0 ? coUse : '',
+      out.push([m, c.name || '', d.location, KIND[d.kind], d.model, end ? end.bw : '', d.hasColor && coEnd ? colorOf(d, coEnd) : '', tpEnd ? tpEnd.totalPages : '',
+        bwUse != null && bwUse >= 0 ? bwUse : '', coUse != null && coUse >= 0 ? coUse : '', tpUse != null && tpUse >= 0 ? tpUse : '',
         logsM.length, logsM.filter(isRepairLog).length]);
     });
   });
   return out;
 }
 function exportMonthlyCsv(from, to) {
-  const head = ['月份','客戶','安裝地點','設備種類','機型','月末黑白累計','月末彩色累計','當月黑白增量','當月彩色增量','當月服務次數','當月維修次數'];
+  const head = ['月份','客戶','安裝地點','設備種類','機型','月末黑白累計','月末彩色累計','月末總張數','當月黑白增量','當月彩色增量','當月總張數增量','當月服務次數','當月維修次數'];
   const rows = monthlyRows(from, to);
   download(`printtown_monthly_${rangeTag(from, to)}.csv`, toCsv([head, ...rows]), 'text/csv', true);
   toast(`已匯出圖表用月彙總（${rows.length} 列）`);

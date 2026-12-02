@@ -929,7 +929,8 @@ function keepLogForms(fn) {
     const di = f.querySelector('input[name="deviceId"]'); if (!di) return;
     const vals = []; Array.from(f.elements).forEach(el => { if (!el.name || el.type === 'file' || el.type === 'hidden' || el.type === 'submit' || el.type === 'button') return;
       vals.push({n: el.name, t: el.type, v: el.value, c: el.checked}); });
-    snap.push({key: di.value + '|' + (f.id || ''), vals});
+    const mf = f.querySelector('details.more-fields');
+    snap.push({key: di.value + '|' + (f.id || ''), vals, more: !!(mf && mf.open)});
   });
   fn();
   let restored = false;
@@ -943,6 +944,8 @@ function keepLogForms(fn) {
       const k = used.get(o.n) || 0; used.set(o.n, k + 1); const el = els[k];
       if (el && el.value !== o.v) { el.value = o.v; restored = true; }
     });
+    const mf = f.querySelector('details.more-fields');   // V97：打開過或已有內容的「更多（選填）」重畫後維持打開
+    if (mf) { mfCount(mf); if (sn.more || mfFilled(mf)) mf.open = true; }
   });
   if (dirty || restored) formDirty = true;
 }
@@ -1613,7 +1616,7 @@ function logFormHtml(dev, l, o) {
       const nt = `<div class="form-row"><div style="grid-column:1/-1"><label>備註${pr ? '' : '（服務紀錄勾選「其他」時必填）'}</label><input name="note" value="${sv(l && l.note)}"></div></div>`;
       const filled = l ? ['nextNote', 'purchaseSignal', ...(pr ? ['note', 'consOther'] : [])].filter(k => String(l[k] || '').trim()).length : 0;
       const lbl = ['下回保養提醒', ...(pr ? ['耗材庫存'] : []), '採購信號', ...(pr ? ['備註'] : [])].join('・');
-      return `<details class="more-fields" ${filled ? 'open' : ''}><summary>更多（選填）：${lbl}${filled ? `<span class="muted" style="font-weight:400">（已填 ${filled} 項）</span>` : ''}</summary>${nn}${pr ? st : ''}${ps}${pr ? nt : ''}</details>${pr ? '' : st + nt}`;
+      return `<details class="more-fields" ${filled ? 'open' : ''}><summary>更多（選填）：${lbl}<span class="muted mf-n" style="font-weight:400">${filled ? `（已填 ${filled} 項）` : ''}</span></summary>${nn}${pr ? st : ''}${ps}${pr ? nt : ''}</details>${pr ? '' : st + nt}`;
     })()}
     <div class="form-row" style="margin-top:6px"><div style="grid-column:1/-1;background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:10px 12px">
       <label style="display:flex;gap:8px;align-items:center;font-size:15px;font-weight:600;color:var(--ink,#0f172a)">
@@ -1678,7 +1681,7 @@ function saveLogEditFrom(f, id, confirmed) {
   if (f.get('cnt') !== null) { if (f.get('counts') !== 'on') l.extra = true; else delete l.extra; }
   editLogId = null; chartIdx = null; histEdit = null; remEditLog = null;
   lastStockAlert = {devId: dev.id, html: stockAlertHtml(dev)};
-  logOp('修改服務紀錄', `${custName(dev)}｜${dev.model}｜${date}`);
+  logOp('修改保養紀錄', `${custName(dev)}｜${dev.model}｜${date}`);
   if (thisRec && thisRec.id === id) { thisRec.edit = false; setTimeout(qrThisScroll, 0); }
   save(); toast('已儲存保養紀錄修改'); render();
 }
@@ -2075,7 +2078,13 @@ function removeLocal(coll, id) { LOGIDX = null; if (S[coll]) S[coll] = S[coll].f
 let formDirty = false;
 ['input', 'change'].forEach(ev => document.addEventListener(ev, e => {
   const t = e.target; if (t && t.closest && t.closest('#main form')) formDirty = true;
+  const mf = t && t.closest && t.closest('details.more-fields'); if (mf) mfCount(mf);
 }, true));
+// V97：「更多（選填）」收合時也看得到已填幾項；裡面欄位填錯時自動打開，不會按儲存沒反應
+const mfFilled = d => Array.from(d.querySelectorAll('input:not([type="hidden"]), textarea, select'))
+  .filter(x => /^cs_/.test(x.name || '') ? x.value !== x.defaultValue : String(x.value || '').trim()).length;   // 庫存欄預帶目前庫存，有改才算
+function mfCount(d) { const s = d.querySelector('.mf-n'); if (!s) return; const n = mfFilled(d); s.textContent = n ? `（已填 ${n} 項）` : ''; }
+document.addEventListener('invalid', e => { const d = e.target && e.target.closest && e.target.closest('details'); if (d && !d.open) d.open = true; }, true);
 function scheduleRender() {
   clearTimeout(renderTimer);
   renderTimer = setTimeout(() => {
@@ -5295,7 +5304,7 @@ function remRowHtml(d, span = 3) {
     let act = '';
     if (i.kind === 'cons') act = (i.cons || []).map(id => { const c = S.consumables.find(x => x.id === id); if (!c) return '';
       return `<form class="rem-stock" onsubmit="setStock(event,'${esc(c.id)}')" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:0"><label style="margin:0">${esc(c.name)} 庫存</label><input name="stock" type="number" min="0" step="1" value="${c.stock == null ? '' : esc(c.stock)}" placeholder="未填寫" style="width:96px"><span class="muted">件</span><button class="ghost" type="submit">儲存庫存</button></form>`; }).join('');
-    else if (i.kind === 'visit' && last) act = view === 'plan' ? `<button class="ghost" type="button" onclick="remStartEdit('${esc(last.id)}')">修改最近一筆服務紀錄（${esc(last.date)}）</button>`
+    else if (i.kind === 'visit' && last) act = view === 'plan' ? `<button class="ghost" type="button" onclick="remStartEdit('${esc(last.id)}')">修改最近一筆保養紀錄（${esc(last.date)}）</button>`
       : `<button class="ghost" type="button" onclick="devHistGo('${esc(d.id)}')">歷史服務紀錄</button>`;
     else act = `<button class="ghost" type="button" onclick="remOpenFull('${esc(d.id)}')">開啟完整設備紀錄</button>`;
     return `<div class="rem-item"><div>${i.tag} ${esc(i.text)}</div>${act ? `<div class="rem-act">${act}</div>` : ''}</div>`;
@@ -5303,7 +5312,7 @@ function remRowHtml(d, span = 3) {
   const addForm = view === 'plan' && remAddDev === d.id ? `<div class="rem-form"><b>新增保養紀錄｜${esc(d.model || '')}</b>${logFormHtml(d, null, {formId: '', banner: '', noRemStrip: true, onsubmit: 'addLog(event)',
     buttons: '<button class="primary" type="submit">儲存保養紀錄</button><button class="ghost" type="button" onclick="remCancel()">取消</button>'})}</div>` : '';
   const el = view === 'plan' && remEditLog ? S.logs.find(x => x.id === remEditLog && x.deviceId === d.id) : null;
-  const editForm = el ? `<div class="rem-form"><b>修改服務紀錄｜${esc(el.date)}</b>${logFormHtml(d, el, {formId: '', banner: '', onsubmit: `saveLogEdit(event,'${esc(el.id)}')`,
+  const editForm = el ? `<div class="rem-form"><b>修改保養紀錄｜${esc(el.date)}</b>${logFormHtml(d, el, {formId: '', banner: '', onsubmit: `saveLogEdit(event,'${esc(el.id)}')`,
     buttons: '<button class="primary" type="submit">儲存修改</button><button class="ghost" type="button" onclick="remCancel()">取消修改</button>'})}</div>` : '';
   return `<tr class="rem-row" data-remrow="${esc(d.id)}"><td colspan="${span}">${devRemHtml(d, 'row')}<div style="margin-top:12px"><b>其他提醒（庫存、拜訪）</b></div>${body}${addForm}${editForm}
     <div style="margin-top:6px"><button class="ghost" type="button" onclick="toggleRem('${esc(d.id)}')">收合提醒</button></div></td></tr>`;
@@ -6032,7 +6041,7 @@ let svcHistOpen = false, qrMoreOpen = false;   // V97：掃 QR 畫面的歷史�
 function serviceHtml(dev) {
   const visits = visitsOf(dev.id);
   const lr0 = lastReading(dev.id);
-  const qBanner = quickDev === dev.id ? `<div class="alert-box">新增保養紀錄：${esc(custName(dev))}｜${esc(dev.location || '—')}（${esc(KIND[dev.kind])} ${esc(dev.model)}）。日期預設今天、擔當工程師預設上次人員；填好後按「儲存服務紀錄」。</div>` : '';
+  const qBanner = quickDev === dev.id ? `<div class="alert-box">新增保養紀錄：${esc(custName(dev))}｜${esc(dev.location || '—')}（${esc(KIND[dev.kind])} ${esc(dev.model)}）。日期預設今天、擔當工程師預設上次人員；填好後按「儲存保養紀錄」。</div>` : '';
   const form = logFormHtml(dev, null, {formId: 'serviceForm', banner: qBanner, onsubmit: 'addLog(event)',
     buttons: '<button class="primary" type="submit">儲存保養紀錄</button>'});
 
@@ -6438,7 +6447,7 @@ const canChgDev = d => !!d && canDelData() && devVisible(d);   // 管理者與�
 let devChg = null;                 // {id, mode:'menu'|'move'|'stop', q, cid, loc, why, also}
 let moveNotice = null;             // 轉移完成後在總覽最上方的提醒
 const stoppedOpen = new Set();     // 已展開「已停用 N 台」的客戶
-const stopInfoText = d => `已停用${d.inactiveAt ? '（' + esc(d.inactiveAt) + (d.inactiveReason ? '｜' + esc(d.inactiveReason) : '') + '）' : ''}：不再出現在每月保養、行程表、耗材提醒、QR 標籤清單與統計；仍可新增服務紀錄，可隨時恢復啟用`;
+const stopInfoText = d => `已停用${d.inactiveAt ? '（' + esc(d.inactiveAt) + (d.inactiveReason ? '｜' + esc(d.inactiveReason) : '') + '）' : ''}：不再出現在每月保養、行程表、耗材提醒、QR 標籤清單與統計；仍可新增保養紀錄，可隨時恢復啟用`;
 const devStopBannerHtml = dev => devActive(dev) ? '' : `<div class="alert-box stop-banner" id="stopBanner">此設備${stopInfoText(dev)}。</div>`;
 function movesLogHtml(d) {
   const ms = (Array.isArray(d.moves) ? d.moves : []).filter(m => m && typeof m === 'object');   // 資料被竄改時（含 null、字串）也不會讓畫面壞掉
@@ -6690,7 +6699,7 @@ function addLogFrom(f, confirmed) {
                engConfirmed: f.get('engConfirmed') === 'on', ...(f.get('cnt') !== null && f.get('counts') !== 'on' ? {extra: true} : {})});
   const mergedPh = mergeCamPhotos(dev, S.logs[S.logs.length - 1]);   // V80
   chartIdx = null; quickDev = null; remAddDev = null;
-  logOp('新增服務紀錄', `${custName(dev)}｜${dev.model}｜${od ? od.svcItems.join('、') : txt('type')}${mergedPh ? `｜併入 ${mergedPh} 張當天照片` : ''}`);
+  logOp('新增保養紀錄', `${custName(dev)}｜${dev.model}｜${od ? od.svcItems.join('、') : txt('type')}${mergedPh ? `｜併入 ${mergedPh} 張當天照片` : ''}`);
   if (txt('engineer')) S.ui.lastEngineer = txt('engineer');
   if (remComplete(dev, f.getAll('remDone').map(String), newLogId, String(f.get('date') || ''))) toast('已記錄這次更換的耗材');   // V89
   save();
@@ -6713,8 +6722,8 @@ function delLog(id) {
   const l = S.logs.find(x => x.id === id); if (!l) return toast('找不到這筆保養紀錄');
   const d = devOfLog(l);
   if (d && !devVisible(d)) return toast('你的身份看不到這類設備，不能刪除它的紀錄');
-  if (!confirmThrice(`刪除此筆服務紀錄（${l.date}）？刪除後無法復原。`, id)) return;
-  logOp('刪除服務紀錄', `${d ? custName(d) + '｜' + d.model : '（設備已不存在）'}｜${l.date}`);
+  if (!confirmThrice(`刪除此筆保養紀錄（${l.date}）？刪除後無法復原。`, id)) return;
+  logOp('刪除保養紀錄', `${d ? custName(d) + '｜' + d.model : '（設備已不存在）'}｜${l.date}`);
   S.logs = S.logs.filter(x => x.id !== id);
   if (editLogId === id) editLogId = null;
   chartIdx = null; save(); toast('已刪除保養紀錄'); render();

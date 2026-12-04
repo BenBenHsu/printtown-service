@@ -6,7 +6,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.supabase.co; connect-src 'self' https://*.supabase.co wss://*.supabase.co; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <script>if (window.top !== window.self) { document.documentElement.style.display = 'none'; }</script>
 <link rel="icon" href="data:,">
-<title>普印通 設備保養系統 v97</title>
+<title>普印通 設備保養系統 v98</title>
 <style>
 :root{--yellow:#ca8a04;--bg:#f5f6f8;--card:#fff;--ink:#1d2433;--muted:#6b7280;--line:#e5e7eb;--brand:#1f5fbf;--warn:#b45309;--danger:#b91c1c;--ok:#15803d}
 *{box-sizing:border-box}
@@ -21,7 +21,11 @@ nav button.active{background:#fff;color:var(--brand);font-weight:600}
 .who-menu{position:absolute;right:0;top:calc(100% + 8px);background:#fff;color:#0f172a;border-radius:12px;box-shadow:0 12px 30px rgba(15,23,42,.22);min-width:200px;padding:6px;z-index:8000;display:flex;flex-direction:column}
 .who-menu[hidden]{display:none}.who-role{font-size:12px;color:#64748b;padding:8px 12px 6px;border-bottom:1px solid #f1f5f9;margin-bottom:4px}
 .who-menu>button,.who-menu .pt-sys .pt-sys-btn{display:block;width:100%;text-align:left;background:none;border:0;color:#0f172a;padding:10px 12px;border-radius:8px;font:inherit;font-size:15px;cursor:pointer;text-decoration:none}
-.who-menu>button:hover,.who-menu .pt-sys .pt-sys-btn:hover{background:#f1f5f9}.who-menu .pt-sys{display:flex;flex-direction:column;gap:0;border-top:1px solid #f1f5f9;margin-top:4px;padding-top:4px}
+.who-menu>button:hover,.who-menu .pt-sys .pt-sys-btn:hover{background:#f1f5f9}
+@media (min-width:901px){.who-menu #ptSys{display:none!important}}@media (max-width:900px){#ptSysTop{display:none!important}}
+#ptSysTop .pt-sys-btn::after,#ptSysDash .pt-sys-btn::after{content:' ↗';font-size:12px}
+.dash-sys{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+#ptSysDash .pt-sys-btn{background:#fff!important;color:#1e40af!important;border:1px solid #93c5fd!important}@media (min-width:901px){.dash-sys{display:none!important}}.who-menu .pt-sys{display:flex;flex-direction:column;gap:0;border-top:1px solid #f1f5f9;margin-top:4px;padding-top:4px}
 .who-menu .who-out{color:#b91c1c;border-top:1px solid #f1f5f9;margin-top:4px;border-radius:0 0 8px 8px}
 @media (max-width:600px){header{padding:10px 12px;gap:8px}header h1{font-size:16px;flex-basis:100%;margin:0}#nav{flex:1;gap:4px}#nav button{min-width:0;flex:1;padding:7px 4px}.who{margin-left:0}.who-cloud{display:none}}
 main{padding:20px;max-width:1320px;margin:0 auto}
@@ -196,7 +200,7 @@ details.tag-editor>summary{cursor:pointer;font-weight:600}
 .mg-dev{display:grid;grid-template-columns:minmax(0,1fr) 160px 160px;gap:8px;align-items:end;padding:6px 0;border-top:1px dashed #e2e8f0}
 @media (max-width:640px){.mg-dev{grid-template-columns:1fr}}
 .due-tbl{width:100%;border-collapse:collapse;min-width:0 !important}
-.due-tbl th{text-align:left;font-size:13px;color:#475569;padding:8px 10px;border-bottom:2px solid #cbd5e1;white-space:nowrap}
+.due-tbl th:not(.plan-slot *){text-align:left;font-size:13px;color:#475569;padding:8px 10px;border-bottom:2px solid #cbd5e1;white-space:nowrap}
 .due-tbl th.c-num,.due-tbl td.c-num{text-align:center;white-space:nowrap}
 .due-tbl tr.due-sum{cursor:pointer;border-bottom:1px solid #e2e8f0}
 .due-tbl tr.due-sum:hover{background:#f8fafc}
@@ -206,13 +210,18 @@ details.tag-editor>summary{cursor:pointer;font-weight:600}
 .due-btn:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
 .dn{font-weight:700}.dn-rem{color:#6d28d9}.dn-od{color:#b91c1c}.dn-un{color:#c2410c}.dn-ok{color:#15803d}.dn-zero{color:#94a3b8;font-weight:400}
 .due-det>td{background:#f8fafc;padding:8px 12px;border-bottom:1px solid #e2e8f0}
+.plan-slot{width:0;min-width:100%}.plan-slot>.card{margin-top:10px!important;background:#fff}
+.stk-wrap{overflow-x:auto}.stk-tbl{width:100%;border-collapse:collapse}.stk-tbl th,.stk-tbl td{padding:6px 8px;border-bottom:1px solid #e2e8f0;text-align:left;vertical-align:top}.stk-tbl th{font-size:13px;color:#475569;white-space:nowrap}
+.stk-cust td{background:#f1f5f9;font-size:14px}.stk-in{width:72px;text-align:right;font-size:16px;padding:4px 6px}.stk-in.stk-chg{background:#fef9c3;border-color:#ca8a04}.stk-map select{max-width:150px}
+.stk-save{position:sticky;bottom:0;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:10px;background:#fff;border-top:1px solid #cbd5e1;padding:10px 14px;margin:0 -2px}.stk-file{display:inline-block;cursor:pointer;border:1px solid #cbd5e1;border-radius:6px;padding:6px 12px;background:#fff}
+@media (max-width:640px){.stk-tbl:not(.stk-map) thead{display:none}.stk-tbl:not(.stk-map) tr{display:flex;flex-wrap:wrap;border-bottom:1px solid #e2e8f0}.stk-tbl:not(.stk-map) td{border:0;display:block}.stk-tbl:not(.stk-map) td.stk-d{flex:1 0 100%}.stk-tbl:not(.stk-map) td.stk-c{flex:1 0 22%}.stk-tbl:not(.stk-map) td.stk-c::before{content:attr(data-lb);display:block;font-size:11px;color:#64748b}.stk-tbl:not(.stk-map) .stk-cust td{flex:1 0 100%}.stk-in{width:60px}}
 .due-unit{margin:0 0 14px;padding:8px 10px;border:1px solid #e2e8f0;border-radius:10px;background:#fff}
 .due-unit-h{display:flex;gap:4px 12px;flex-wrap:wrap;align-items:baseline;margin:0 0 6px;font-size:14px}
 .due-rem{font-size:12px;color:#475569;margin-top:3px;max-width:260px}
 .due-sumline{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin:6px 0 8px;font-size:14px}
 @media (max-width:640px){
-  .due-tbl thead{display:none}
-  .due-tbl,.due-tbl tbody{display:block}
+  .due-tbl thead:not(.plan-slot *){display:none}
+  .due-tbl:not(.plan-slot *),.due-tbl tbody:not(.plan-slot *){display:block}
   .due-tbl tr.due-sum{display:flex;flex-wrap:wrap;gap:2px 10px;font-size:14px;border:1px solid #e2e8f0;border-radius:10px;margin:8px 0 0;padding:8px 10px;background:#fff}
   .due-tbl tr.due-sum td{padding:0;border:none;text-align:left}
   .due-tbl td.c-name{flex:1 0 100%}
@@ -288,11 +297,11 @@ a.rt-go{display:inline-block;margin:4px 6px 4px 0;background:var(--brand,#1e5fbf
   .rec-tbl td[data-lb]>*{display:inline}
   .rec-tbl .rc-btns{min-width:0!important;margin-top:6px}
   .rec-tbl tr.rc-day{border:0;background:none;padding:8px 2px 2px;margin:0}
-  .due-tbl{overflow-x:visible!important}.due-tbl table{min-width:0!important;width:100%}.due-tbl thead{display:none}
-  .due-tbl tbody,.due-tbl tr,.due-tbl td{display:block}
+  .due-tbl{overflow-x:visible!important}.due-tbl table:not(.plan-slot *){min-width:0!important;width:100%}.due-tbl thead:not(.plan-slot *){display:none}
+  .due-tbl tbody:not(.plan-slot *),.due-tbl tr:not(.plan-slot *),.due-tbl td:not(.plan-slot *){display:block}
   .due-tbl tr[data-duedev]{border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;margin:0 0 10px;background:#fff}
-  .due-tbl td{border:0!important;padding:3px 0!important;text-align:left!important}
-  .due-tbl td[data-lb]::before{content:attr(data-lb) "：";color:#64748b;font-size:13px}
+  .due-tbl td:not(.plan-slot *){border:0!important;padding:3px 0!important;text-align:left!important}
+  .due-tbl td[data-lb]:not(.plan-slot *)::before{content:attr(data-lb) "：";color:#64748b;font-size:13px}
 }
 .rec-tbl tr.rc-day td{background:#eef2f7;font-weight:700;padding:6px 10px}
 .due-mon{display:inline-block;font-size:13px;color:#475569;background:#f1f5f9;border:1px solid #e2e8f0;border-radius:6px;padding:1px 6px;margin-top:2px;white-space:nowrap}
@@ -336,13 +345,14 @@ a.rt-go{display:inline-block;margin:4px 6px 4px 0;background:var(--brand,#1e5fbf
 </head>
 <body>
 <header>
-  <h1>普印通 設備保養系統 <span style="font-weight:400;font-size:13px;opacity:.85">v97</span></h1>
+  <h1>普印通 設備保養系統 <span style="font-weight:400;font-size:13px;opacity:.85">v98</span></h1>
   <nav id="nav" style="display:none" aria-label="主選單">
     <button data-v="dash" class="active" onclick="go('dash')">總覽</button>
     <button data-v="plan" onclick="go('plan')">保養</button>
     <button data-v="manage" onclick="go('manage')">設備</button>
     <button id="navSettings" data-v="settings" onclick="go('settings')">設定</button>
   </nav>
+  <span id="ptSysTop"></span><!-- V98：計張計價、庫存直接顯示在上方（電腦）；手機在名字選單與總覽 -->
   <div id="roleBox" class="who" style="display:none"><span id="cloudSt" class="who-cloud"></span>
     <div class="who-wrap"><button id="whoBtn" class="who-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="whoMenu" onclick="whoToggle(event)"><span id="roleLabel"></span><span aria-hidden="true">▾</span></button>
       <div id="whoMenu" class="who-menu" role="menu" hidden>
@@ -1450,8 +1460,10 @@ function stdCatsOf(dev) {
   if (!isPrint(dev)) return [];
   return ['黑色碳粉', ...(dev.hasColor ? CAT_COLOR : []), '感光滾筒', '回收盒'];
 }
-function catalogFor(dev, cat) {
-  return S.catalog.find(k => k.category === cat && k.basis !== 'days' && (k.basis !== 'color' || dev.hasColor) && (!CAT_COLOR.includes(cat) || dev.hasColor)) || null;
+function catalogFor(dev, cat) {   // V98：先找「適用機型」有這台機型的目錄（耗材盤點時設定），沒有才用該分類的第一項
+  const ok = k => k.category === cat && k.basis !== 'days' && (k.basis !== 'color' || dev.hasColor) && (!CAT_COLOR.includes(cat) || dev.hasColor);
+  const m = String(dev.model || '').trim();
+  return (m && S.catalog.find(k => ok(k) && Array.isArray(k.models) && k.models.includes(m))) || S.catalog.find(ok) || null;
 }
 // 尚未建立的耗材：填了數量就驗證；有耗材目錄且有讀數 → 自動建立（之後可推估耗材間隔），否則只記在本次紀錄
 function applyNewCats(dev, f, rd) {
@@ -1687,12 +1699,13 @@ function saveLogEditFrom(f, id, confirmed) {
 }
 function startLogEdit(id) { editLogId = id; planVisit = null; render(); setTimeout(() => { const el = document.getElementById('planEditBox'); if (el) el.scrollIntoView({block: 'start'}); }, 0); }
 function cancelLogEdit() { editLogId = null; render(); }
-function openPlanCust(id) { histCust = null; planVisit = null; planCust = planCust === id ? null : id; planCustEdit = false; planDevId = null; editLogId = null; lastStockAlert = null; render(); if (planCust) setTimeout(scrollPlan, 0); }
+function openPlanCust(id) { planPanelHome.histPanel = null; planPanelHome.planPanel = null; histCust = null; planVisit = null; planCust = planCust === id ? null : id; planCustEdit = false; planDevId = null; editLogId = null; lastStockAlert = null; render(); if (planCust) setTimeout(scrollPlan, 0); }
 function openPlanFromCust(id) { planCust = id; planCustEdit = false; planDevId = null; editLogId = null; lastStockAlert = null; go('plan'); setTimeout(scrollPlan, 0); }   // 設備資料總覽 → 保養紀錄面板
 // 保養客戶一覽：展開後可直接編輯客戶資料、新增與修改保養紀錄（刪除服務紀錄僅管理者；所有刪除都要連續按三次）
 // V51：保養客戶一覽 —「新增客戶」與「歷史服務紀錄」
 let planNewCust = false, histCust = null, histDev = null, histVisit = null, histEdit = null, planVisit = null;   // V53：histVisit／histEdit／planVisit 皆為紀錄編號
 function openHist(cid) {
+  planPanelHome.histPanel = null; planPanelHome.planPanel = null;
   histCust = histCust === cid ? null : cid; histVisit = null; histEdit = null; planCust = null; planCustEdit = false; editLogId = null;
   // V91：「最近保養」併入這裡——打開時直接選好「最近一次保養」的那台設備，並展開那一次的完整內容
   const ds = histCust ? devsAllOf(histCust) : []; let best = null;
@@ -2223,16 +2236,27 @@ async function loadCloudData() {
 }
 // V55：詢問資料庫「我是不是計價人員」；是才顯示「計張計價」按鈕（不是計價人員只會得到「否」，看不到任何價格資料）
 let BILLING_OK = false;
+let billingTry = 0;
 async function checkBilling() {
+  let failed = false;
   try {
     const {data, error} = await sb.rpc('billing_whoami');
+    if (error) failed = true;
     BILLING_OK = !error && !!(data && data.member === true);
-  } catch (e) { BILLING_OK = false; }
+  } catch (e) { BILLING_OK = false; failed = true; }
   ptMenu();
+  if (failed && billingTry < 4) { billingTry++; setTimeout(checkBilling, [3000, 10000, 30000, 60000][billingTry - 1]); }   // V98：查詢失敗自動重試
+  else if (!failed) billingTry = 0;
 }
 // V66：上方的系統按鈕（計張計價、庫存）改由三個頁面共用的 menu.js 產生；要調整按鈕只改 menu.js
 // V67：把登入者的身份傳給選單；誰看得到哪個系統，只在 menu.js 決定（目前「庫存」只給管理者）
-function ptMenu() { if (window.PT_MENU) window.PT_MENU.render('#ptSys', 'service', {billing: BILLING_OK && !!curStaff(), staff: !!curStaff(), admin: isAdmin(), role: myRole()}); }
+function ptMenu() {
+  if (!window.PT_MENU) return;
+  const ctx = {billing: BILLING_OK && !!curStaff(), staff: !!curStaff(), admin: isAdmin(), role: myRole()};
+  ['#ptSys', '#ptSysTop', '#ptSysDash'].forEach(s => { if (document.querySelector(s)) window.PT_MENU.render(s, 'service', ctx); });   // V98：上方、名字選單、總覽（手機）三處
+  const ds = document.getElementById('dashSys'), dd = document.getElementById('ptSysDash');
+  if (ds) ds.style.display = dd && dd.children.length ? '' : 'none';
+}
 async function cloudSignIn() {
   toast('前往 Google 登入…');
   const {error} = await sb.auth.signInWithOAuth({provider: 'google', options: {redirectTo: location.origin + location.pathname}});
@@ -3881,15 +3905,17 @@ function go(v) {
 function render() {
   LOGIDX = null; formDirty = false; planScopeCache = null;
   if (!curStaff()) { $('#main').innerHTML = loginHtml(); $('#nav').style.display = 'none'; $('#roleBox').style.display = 'none'; whoClose(); return; }
-  if (view === 'ops' && !isAdmin()) view = 'dash';
-  const fn = {dash:viewDash, plan:viewPlan, manage:viewManage, settings:viewSettings, me:viewMe, ops:viewOps}[view] || viewDash;
+  if ((view === 'ops' || view === 'stock') && !isAdmin()) view = 'dash';
+  const fn = {dash:viewDash, plan:viewPlan, manage:viewManage, settings:viewSettings, me:viewMe, ops:viewOps, stock:viewStock}[view] || viewDash;
   $('#main').innerHTML = qrMissHtml() + fn();
+  if (view === 'plan') planPanelsPlace();
   if (qrScrollTop) { qrScrollTop = false; window.scrollTo(0, 0); }
   if (pendingScroll) {
     pendingScroll = false;
     const el = document.getElementById('serviceForm');
     if (el) { (el.closest('.card') || el).scrollIntoView({block: 'start'}); const f = (isMobileW() && el.querySelector('input[name="color"]')) || el.querySelector('input[name="bw"], input[name="color"], textarea[name="serviceRecord"]'); if (f) f.focus({preventScroll: true}); }
   }
+  if (view === 'stock') stkSync();
   if (pendingPanelScroll) { pendingPanelScroll = false; const pe = document.getElementById('devPanel'); if (pe) pe.scrollIntoView({block: 'start'}); }
   const sb = document.querySelector('#navSettings'); if (sb) sb.style.display = '';
   const ob = document.querySelector('#navOps'); if (ob) ob.style.display = isAdmin() ? '' : 'none';
@@ -4430,7 +4456,7 @@ const planOpen = new Set();
 function planTog(key, open) { if (open) planOpen.add(key); else planOpen.delete(key); }
 // 搜尋時只更新清單，輸入框不會失去焦點
 let planAutoOpen = '', dueFilt = '';
-function setDueFilt(k) { dueFilt = !k || dueFilt === k ? '' : k; const el = document.getElementById('planDue'); if (el) el.innerHTML = planDueHtml(); }   // V96：搜尋到只剩一家時自動展開；搜尋變了就收回自動展開的那一家
+function setDueFilt(k) { dueFilt = !k || dueFilt === k ? '' : k; planDueRefresh(); const h = document.getElementById('planHint'); if (h) h.innerHTML = planHintHtml(); }   // V96：搜尋到只剩一家時自動展開；搜尋變了就收回自動展開的那一家
 function filterPlan(v) {
   planQ = String(v || '').slice(0, 100); planScopeCache = null;
   const one = planQ.trim() ? dueCustRows() : [], k = one.length === 1 ? 'c:' + one[0].c.id : '';
@@ -4438,7 +4464,9 @@ function filterPlan(v) {
   const userClosed = k && k === planAutoOpen && !planOpen.has(k);   // 自動展開後使用者自己收起 → 不再自動打開
   planAutoOpen = userClosed ? k : k && !planOpen.has(k) ? k : (k === planAutoOpen ? k : '');
   if (k && !userClosed) planOpen.add(k);
+  planPanelsRescue();
   [['planHint', planHintHtml], ['planGrid', planGridHtml], ['planDue', planDueHtml], ['planRecWrap', planRecHtml], ['planTabs', planTabsHtml], ['planSkipWrap', planSkipCardHtml], ['recentList', recentRowsHtml], ['signCnt', () => '　' + signCntTxt()]].forEach(([id, fn]) => { const el = document.getElementById(id); if (el) el.innerHTML = fn(); });
+  planPanelsPlace();
 }
 // 本月應保養（與「月保養名單」相同定義與用詞）：逾期未保養、本月應保養、首次保養、本月已保養
 function planMonthStatus() { const t = today(); return new Map(rosterRows(new Date(t.getFullYear(), t.getMonth(), 1)).map(r => [r.d.id, r])); }
@@ -4465,7 +4493,7 @@ function planFilterHtml() {
   const t = today(), ym = `${t.getFullYear()} 年 ${t.getMonth() + 1} 月`;
   return `<div class="card" id="planFilter">
     <div><label for="planSearch">搜尋客戶</label>
-      <input type="search" id="planSearch" value="${esc(planQ)}" placeholder="客戶名稱、聯絡人、電話、地址、標籤（可輸入多個關鍵字）" oninput="filterPlan(this.value)"></div>
+      <input type="search" id="planSearch" value="${esc(planQ)}" placeholder="客戶、聯絡人、電話、地址、設備地點、機型、標籤（可輸入多個關鍵字）" oninput="filterPlan(this.value)"></div>
     <div id="planHint">${planHintHtml()}</div>
     <div id="planTabs" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">${planTabsHtml()}</div>
     <p class="note" style="margin:8px 0 0">${planKind === 'all'
@@ -4597,12 +4625,31 @@ function dueStTag(r) {
   if (r.status === 'new') return `<span class="tag t-warn">尚無紀錄・首次保養</span>${on}`;
   return `<span class="tag t-warn">本月未保養</span>${mon}${on}`;
 }
+// V97：「新增保養紀錄」「歷史服務紀錄」面板顯示在該客戶的按鈕正下方（搬移整個面板，已填內容不會不見）
+const planPanelHome = {};
+function planPanelsPlace() {
+  const top = document.getElementById('planTopPanels'); if (!top) return;
+  [['planPanel', planCust], ['histPanel', histCust]].forEach(([id, cid]) => {
+    const p = document.getElementById(id); if (!p) return;
+    const slot = cid ? Array.from(document.querySelectorAll('#planDue .plan-slot')).find(s => s.dataset.pslot === cid) : null;
+    const ok = slot && (!slot.closest('tr[hidden]') || planPanelHome[id] === cid);
+    const dest = ok ? slot : top;
+    planPanelHome[id] = ok ? cid : null;
+    if (p.parentNode !== dest) dest.appendChild(p);
+  });
+}
+function planPanelsRescue() {   // 只重畫本月清單前，先把面板移回上方，避免被清掉
+  const top = document.getElementById('planTopPanels'); if (!top) return;
+  ['planPanel', 'histPanel'].forEach(id => { const p = document.getElementById(id); if (p && p.parentNode !== top) top.appendChild(p); });
+}
+function planDueRefresh() { const el = document.getElementById('planDue'); if (!el) return; planPanelsRescue(); el.innerHTML = planDueHtml(); planPanelsPlace(); }
 function dueToggle(tr, ck) {
   const det = tr.nextElementSibling; if (!det || !det.classList.contains('due-det')) return;
   const open = det.hidden; det.hidden = !open;
   const b = tr.querySelector('.due-btn'); if (b) b.setAttribute('aria-expanded', open ? 'true' : 'false');
   const ar = tr.querySelector('.due-arrow'); if (ar) ar.textContent = open ? '▾' : '▸';
   planTog(ck, open);
+  if (open) planPanelsPlace();
 }
 function dueRemCell(d, items) {
   if (!items.length) return '<span class="dn-zero">—</span>';
@@ -4618,7 +4665,8 @@ function dueUnitHtml(u, multi, cg) {
       <span class="muted">${u.total} 台｜已保養 ${dnCell(u.n.done, 'dn-ok')}　未保養 ${dnCell(u.n.todo, 'dn-un')}　逾期 ${dnCell(u.n.overdue, 'dn-od')}</span></div>` : '';
   return `<div class="${multi ? 'due-unit' : ''}" data-unit="${esc(c.id)}">${hd}
     <div class="due-tbl" style="overflow-x:auto"><table style="min-width:760px"><thead><tr><th>設備</th><th>保養週期</th><th>上次保養</th><th>本月狀態</th><th>耗材更換／提醒</th><th>指定擔當</th></tr></thead><tbody>${devRows}</tbody></table></div>
-    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><button class="primary" type="button" onclick="openPlanCust('${c.id}')">${planCust === c.id ? '收合' : '新增保養紀錄'}</button><button class="ghost" type="button" onclick="openHist('${c.id}')">${histCust === c.id ? '收合紀錄' : '歷史服務紀錄'}</button></div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><button class="primary" type="button" onclick="openPlanCust('${c.id}')">${planCust === c.id ? '收合新增' : '新增保養紀錄'}</button><button class="ghost" type="button" onclick="openHist('${c.id}')">${histCust === c.id ? '收合歷史服務紀錄' : '歷史服務紀錄'}</button></div>
+    <div class="plan-slot" data-pslot="${esc(c.id)}"></div>
     </div>`;
 }
 function planDueHtml() {
@@ -4648,7 +4696,7 @@ function planDueHtml() {
   const tbl = !list.length && listAll.length ? `<div class="empty">沒有符合「${{done: '已保養', todo: '未保養', od: '逾期未保養', rem: '提醒'}[dueFilt]}」的客戶。</div>` : list.length ? `<table class="due-tbl" id="dueTbl"><thead><tr><th>客戶</th><th class="c-num">應保養</th><th class="c-num">已保養</th><th class="c-num">未保養</th><th class="c-num">逾期未保養</th><th class="c-num">提醒</th><th>指定擔當</th></tr></thead><tbody>${body}</tbody></table>`
     : `<div class="empty">本月沒有應保養的客戶${(() => { const w = [planKind === 'all' ? '' : `只算「${esc(kindCatLabel(planKind))}」`, planQ.trim() ? '符合搜尋條件' : ''].filter(Boolean).join('、'); return w ? `（${w}）` : ''; })()}。</div>`;
   return `<div class="card" id="planDueCard"><h2 style="margin:0 0 4px">本月（${ym}）應保養的客戶</h2>
-    <p class="note" style="margin:0 0 6px">一位客戶一列（同單位合併），點那一列展開設備；點上方數字可只看該狀態的客戶。</p>${DUE_RULE_HTML}${head}${tbl}</div>`;
+    <p class="note" style="margin:0 0 6px">一位客戶一列（同單位合併），點那一列展開設備；點上方數字可只看該狀態的客戶。</p>${DUE_RULE_HTML}${head}${tbl}</div>${planOtherHtml()}`;
 }
 const MON = ['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'];
 // 每台設備：依最近一次保養推算應保養月（每 cm 個月一次）
@@ -4683,7 +4731,7 @@ function viewPlan() {
     <summary style="cursor:pointer;font-weight:700;font-size:16px">主管簽核：最近 30 天保養紀錄<span class="muted" id="signCnt" style="font-size:13px;font-weight:400">　${signCntTxt()}</span></summary>
     <div id="recentList" style="overflow-x:auto;margin-top:10px">${recentRowsHtml()}</div>
     <p class="note">跟著上方搜尋。簽核會記下日期；主管意見會顯示在該設備的設備資料中。</p></details>`;
-  return planFilterHtml() + histPanelHtml() + planCustHtml() + `<div id="planDue">${planDueHtml()}</div>` + planMonthHtml()   // V96：主要工作（本月應保養）排第一
+  return planFilterHtml() + `<div id="planTopPanels">${histPanelHtml()}${planCustHtml()}</div>` + `<div id="planDue">${planDueHtml()}</div>` + planMonthHtml()   // V96：主要工作（本月應保養）排第一
     + `<div id="planRecWrap">${planRecHtml()}</div>` + sign + year + planSkipHtml();
 }
 function planGridHtml() {
@@ -4717,11 +4765,233 @@ function planGridHtml() {
 
 
 /* ================= 設定（管理者） ================= */
+
+/* ================= V98：耗材庫存盤點（一次設定每台事務設備放在客戶端的備用碳粉） ================= */
+const stk = {q: '', show: 'all', vals: new Map(), map: null, confirm: false, msg: ''};
+const STK_MAX = 9999;
+const stkModel = d => String(d.model || '').trim();
+function stkDevs() { return S.devices.filter(d => isPrint(d) && devActive(d) && devVisible(d)); }
+const stkCats = d => ['黑色碳粉', ...(d.hasColor ? CAT_COLOR : [])];
+const stkOpts = (cat, color) => S.catalog.filter(k => k.category === cat && k.basis !== 'days' && (k.basis !== 'color' || color));
+const stkConsOf = (d, cat) => S.consumables.find(c => c.deviceId === d.id && c.category === cat) || null;
+function stkOpen() { if (!guardAdmin('僅管理者可以做耗材盤點')) return; stk.q = ''; stk.show = 'all'; stk.vals.clear(); stk.map = null; stk.mapOpen = null; stk.confirm = false; stk.msg = ''; qrScrollTop = true; go('stock'); }
+function stkInitMap() {   // 每個機型用哪一項耗材目錄：看「適用機型」；只有一個選項就直接用；其他要人選（舊資料的對應可能不對，不拿來猜）
+  const map = {};
+  stkDevs().forEach(d => {
+    const m = stkModel(d); if (!m) return;
+    const o = map[m] || (map[m] = {color: false, n: 0, cats: {}}); o.n++; if (d.hasColor) o.color = true;
+  });
+  Object.keys(map).forEach(m => {
+    const o = map[m];
+    ['黑色碳粉', ...CAT_COLOR].forEach(cat => {
+      if (cat !== '黑色碳粉' && !o.color) return;
+      const opts = stkOpts(cat, o.color);
+      let id = (opts.find(k => Array.isArray(k.models) && k.models.includes(m)) || {}).id || '';
+      if (!id && opts.length === 1) id = opts[0].id;
+      o.cats[cat] = id;
+    });
+  });
+  stk.map = map;
+}
+// 一格的狀態：可填（現有或可新建）／不能填（缺讀數、還沒選型號、沒有目錄）
+function stkCell(d, cat) {
+  const c = stkConsOf(d, cat), key = d.id + '|' + cat;
+  const cur = c && c.stock != null ? String(c.stock) : '';
+  const val = stk.vals.has(key) ? stk.vals.get(key) : cur;
+  if (c) return {ok: true, c, key, cur, val, label: c.name};
+  const m = stkModel(d), mo = stk.map && stk.map[m];
+  const kid = mo ? mo.cats[cat] : '', k = kid ? S.catalog.find(x => x.id === kid) : null;
+  if (!m) return {ok: false, why: '機型空白'};
+  if (!stkOpts(cat, !!d.hasColor).length) return {ok: false, why: '目錄沒有此項'};
+  if (!k) return {ok: false, why: '先選上方型號'};
+  const lr = lastReading(d.id);
+  if (!lr) return {ok: false, why: '缺張數紀錄'};
+  if (cat !== '黑色碳粉' && lr.color == null) return {ok: false, why: '缺彩色張數'};
+  return {ok: true, c: null, k, key, cur, val, label: k.name, lr};
+}
+function stkList() {
+  const order = new Map(cpkSorted(visCusts()).map((c, i) => [c.id, i]));
+  const ws = stk.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  return stkDevs().filter(d => {
+    const cu = custOf(d); if (!cu) return false;
+    if (ws.length) { const h = devHay(d, cu); if (!ws.every(w => h.includes(w))) return false; }
+    if (stk.show === 'todo') return stkCats(d).some(cat => !stkConsOf(d, cat));
+    if (stk.show === 'done') return stkCats(d).every(cat => stkConsOf(d, cat));
+    return true;
+  }).sort((a, b) => ((order.get(a.customerId) ?? 1e9) - (order.get(b.customerId) ?? 1e9)) || stkModel(a).localeCompare(stkModel(b)) || String(a.location || '').localeCompare(String(b.location || '')));
+}
+function stkPlan() {   // 要寫入的內容與錯誤
+  const items = [], err = [];
+  stk.vals.forEach((v, key) => {
+    const [id, cat] = key.split('|'); const d = S.devices.find(x => x.id === id); if (!d || !stkDevs().includes(d)) return;
+    const s = String(v).trim(), cell = stkCell(d, cat);
+    if (!cell.ok || s === cell.cur) return;
+    const where = `${custName(d)}｜${d.model || '—'}｜${catLabel(cat)}`;
+    if (s === '') { if (cell.c) err.push(`${where}：已建立的庫存不能留空（沒有請填 0）`); return; }
+    if (!/^\d+$/.test(s) || +s > STK_MAX) { err.push(`${where}：請填 0～${STK_MAX} 的整數`); return; }
+    items.push({d, cat, qty: +s, cell});
+  });
+  return {items, err};
+}
+function stkMapChanges() {   // 機型對應有改的（寫回耗材目錄的「適用機型」）
+  const out = [];
+  if (!stk.map) return out;
+  Object.keys(stk.map).forEach(m => Object.entries(stk.map[m].cats).forEach(([cat, id]) => {
+    if (!id) return;
+    const k = S.catalog.find(x => x.id === id); if (!k) return;
+    if (!(Array.isArray(k.models) && k.models.includes(m))) out.push({m, cat, k});
+  }));
+  return out;
+}
+function stkSync() {   // 底部計數與按鈕
+  const p = stkPlan(), el = document.getElementById('stkCount'), b = document.getElementById('stkGo');
+  const n = p.items.length;
+  if (el) el.innerHTML = p.err.length ? `<span style="color:#b91c1c">有 ${p.err.length} 格要修正</span>` : n ? `已修改 <b>${n}</b> 格（新建 ${p.items.filter(x => !x.cell.c).length}、更新 ${p.items.filter(x => x.cell.c).length}）` : '尚未修改';
+  if (b) b.disabled = !n && !stkMapChanges().length;
+}
+function stkInput(el) { stk.vals.set(el.dataset.k, el.value); stk.confirm = false; const bx = document.getElementById('stkConfirm'); if (bx) bx.innerHTML = ''; el.classList.toggle('stk-chg', el.value.trim() !== el.dataset.cur); stkSync(); }
+function stkSetMap(m, cat, id) { if (stk.map && stk.map[m]) stk.map[m].cats[cat] = id; stk.confirm = false; render(); }
+function stkFilter(v) { stk.q = v; const el = document.getElementById('stkTbl'); if (el) el.innerHTML = stkTableHtml(); stkSync(); }
+function stkShow(v) { stk.show = v; render(); }
+function stkTableHtml() {
+  const list = stkList();
+  if (!list.length) return `<div class="empty">${stkDevs().length ? '沒有符合條件的設備。' : '目前沒有在用中的事務設備（影印機、印表機）。'}</div>`;
+  let lastC = '';
+  const rows = list.map(d => {
+    const cu = custOf(d), head = cu.id !== lastC ? `<tr class="stk-cust"><td colspan="5"><b>${esc(cu.name)}</b></td></tr>` : ''; lastC = cu.id;
+    const cells = ['黑色碳粉', ...CAT_COLOR].map(cat => {
+      if (!stkCats(d).includes(cat)) return `<td class="stk-c" data-lb="${catLabel(cat)}"><span class="muted">—</span></td>`;
+      const x = stkCell(d, cat);
+      if (!x.ok) return `<td class="stk-c" data-lb="${catLabel(cat)}"><span class="muted" style="font-size:12px">${x.why}</span></td>`;
+      const chg = String(x.val).trim() !== x.cur;
+      return `<td class="stk-c" data-lb="${catLabel(cat)}"><input class="stk-in${chg ? ' stk-chg' : ''}" type="text" inputmode="numeric" maxlength="4" data-k="${esc(x.key)}" data-cur="${esc(x.cur)}" value="${esc(x.val)}" placeholder="${x.c ? '' : '未建立'}" aria-label="${esc(cu.name + ' ' + (d.model || '') + ' ' + catLabel(cat))}" oninput="stkInput(this)">
+        <div class="muted" style="font-size:11px">${esc(x.label)}${x.c ? '' : '・新建'}</div></td>`;
+    }).join('');
+    return `${head}<tr><td class="stk-d">${kindTag(d)} <b>${esc(d.model || '—')}</b><div class="muted" style="font-size:12px">${esc(d.location || '—')}${isMerged(d) ? '・同機種合併庫存' : ''}</div></td>${cells}</tr>`;
+  }).join('');
+  return `<div class="stk-wrap"><table class="stk-tbl"><thead><tr><th>設備</th>${['黑色碳粉', ...CAT_COLOR].map(c => `<th class="stk-c">${catLabel(c)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+function stkMapHtml() {
+  const ms = Object.keys(stk.map).sort((a, b) => stk.map[b].n - stk.map[a].n || a.localeCompare(b));
+  if (!ms.length) return '';
+  const nMiss = ms.filter(m => Object.values(stk.map[m].cats).some(v => !v)).length;
+  const rows = ms.map(m => {
+    const o = stk.map[m];
+    const sel = cat => {
+      if (cat !== '黑色碳粉' && !o.color) return '<td><span class="muted">—</span></td>';
+      const opts = stkOpts(cat, o.color);
+      if (!opts.length) return '<td><span class="muted" style="font-size:12px">目錄沒有此項</span></td>';
+      return `<td><select data-m="${esc(m)}" onchange="stkSetMap(this.dataset.m,'${cat}',this.value)" aria-label="${esc(m + ' ' + catLabel(cat))}"><option value="">請選擇</option>${opts.map(k => `<option value="${k.id}" ${o.cats[cat] === k.id ? 'selected' : ''}>${esc(k.name)}</option>`).join('')}</select></td>`;
+    };
+    return `<tr><td><b>${esc(m)}</b><div class="muted" style="font-size:12px">${o.n} 台${o.color ? '・彩色' : ''}</div></td>${['黑色碳粉', ...CAT_COLOR].map(sel).join('')}</tr>`;
+  }).join('');
+  return `<details class="card fold-card" id="stkMap" ${(stk.mapOpen ?? nMiss > 0) ? 'open' : ''} ontoggle="stk.mapOpen=this.open"><summary>① 每個機型用哪一種碳粉<span class="fold-sum">${ms.length} 個機型${nMiss ? `・<span style="color:#b91c1c">${nMiss} 個還沒選</span>` : '・已選好'}</span></summary>
+    <p class="note">同一個機型選一次就好，新建耗材會照這裡的選擇。選擇會存成耗材目錄的「適用機型」，之後保養時自動建立耗材也會用對的型號。目錄裡沒有的型號，請先到「設定 → 保養設定 → 耗材目錄」新增。</p>
+    <div class="stk-wrap"><table class="stk-tbl stk-map"><thead><tr><th>機型</th>${['黑色碳粉', ...CAT_COLOR].map(c => `<th>${catLabel(c)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div></details>`;
+}
+function viewStock() {
+  if (!stk.map) stkInitMap();
+  const devs = stkDevs(), nCons = S.consumables.filter(c => isToner(c)).length;
+  const todo = devs.filter(d => stkCats(d).some(cat => !stkConsOf(d, cat))).length;
+  const chip = (k, t) => `<button type="button" class="due-fb${stk.show === k ? ' on' : ''}" aria-pressed="${stk.show === k}" onclick="stkShow('${k}')">${t}</button>`;
+  return `<form id="stkForm" onsubmit="return false" autocomplete="off"><div class="card"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap">
+      <div><h2 style="margin:0 0 4px">耗材庫存盤點</h2><p class="note" style="margin:0">填每台設備<b>目前放在客戶端的備用碳粉</b>數量（支）。只會寫入你改過的格子；按下方「檢查並儲存」才會存。</p></div>
+      <button class="ghost" type="button" onclick="go('settings')">← 回設定</button></div>
+    <div class="note" style="margin-top:10px">在用中的事務設備 <b>${devs.length}</b> 台，其中 <b>${todo}</b> 台還有碳粉沒建立；目前有 <b>${nCons}</b> 筆碳粉資料。
+      ${nCons ? `要整批重來：<button type="button" class="linkbtn" onclick="clearConsumables()">先清空舊的耗材資料</button>（連按三次；會先建議你備份）` : ''}</div>
+    ${tipHtml(`<b>怎麼填：</b>先在 ① 選好每個機型的碳粉型號，再在 ② 填數量。<br>・空白＝不建立；填 0 也會建立（代表客戶端沒有備品）。<br>・新建的碳粉以這台設備<b>最近一次保養的張數與日期</b>當作起點，之後的用量與補貨提醒從這裡開始算。<br>・沒有任何張數紀錄的設備無法建立，請先新增一筆保養紀錄（要填張數）。<br>・也可以「下載盤點表」用 Excel 填好再「匯入盤點表」，匯入後會先填進畫面讓你檢查，再按儲存。`)}
+  </div>
+  ${stkMapHtml()}
+  <div class="card" id="stkCard"><h2 style="margin:0 0 8px">② 各設備的備用碳粉數量</h2>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px">
+      <input type="search" id="stkQ" placeholder="搜尋客戶、機型、地點、電話" value="${esc(stk.q)}" oninput="stkFilter(this.value)" style="flex:1;min-width:200px">
+      ${chip('all', '全部')}${chip('todo', '還沒建立的')}${chip('done', '已建立的')}</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+      <button class="ghost" type="button" onclick="stkExport()">下載盤點表（Excel 可開）</button>
+      <button class="ghost" type="button" onclick="document.getElementById('stkFile').click()">匯入盤點表</button><input id="stkFile" type="file" accept=".csv,text/csv" onchange="stkImport(event)" hidden></div>
+    ${stk.msg ? `<div class="note" style="background:#eff6ff;border-radius:8px;padding:8px 10px">${stk.msg}</div>` : ''}
+    <div id="stkTbl">${stkTableHtml()}</div></div>
+  <div class="save-row stk-save"><span id="stkCount" class="muted"></span><button class="primary" id="stkGo" type="button" onclick="stkCheck()">檢查並儲存</button></div>
+  <div id="stkConfirm">${stk.confirm ? stkConfirmHtml() : ''}</div></form>`;   // 包在 form 裡：填寫中雲端同步不會重畫打斷
+}
+function stkConfirmHtml() {
+  const p = stkPlan(), mc = stkMapChanges();
+  if (p.err.length) return `<div class="card" style="border:1px solid #fca5a5"><h3 style="margin:0 0 6px;color:#b91c1c">有 ${p.err.length} 格要修正</h3><ul style="margin:0;padding-left:20px">${p.err.slice(0, 20).map(e => `<li>${esc(e)}</li>`).join('')}</ul></div>`;
+  const nNew = p.items.filter(x => !x.cell.c).length, nUpd = p.items.length - nNew, nDev = new Set(p.items.map(x => x.d.id)).size;
+  return `<div class="card" style="border:2px solid #1d4ed8"><h3 style="margin:0 0 6px">確認儲存？</h3>
+    <ul style="margin:0 0 10px;padding-left:20px">${nNew ? `<li>新建 <b>${nNew}</b> 筆碳粉</li>` : ''}${nUpd ? `<li>更新 <b>${nUpd}</b> 筆庫存數量</li>` : ''}${nDev ? `<li>共 <b>${nDev}</b> 台設備</li>` : ''}${mc.length ? `<li>機型對應 <b>${mc.length}</b> 項存到耗材目錄的「適用機型」</li>` : ''}</ul>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="primary" type="button" onclick="stkApply()">確認儲存</button><button class="ghost" type="button" onclick="stk.confirm=false;document.getElementById('stkConfirm').innerHTML=''">返回修改</button></div></div>`;
+}
+function stkCheck() { stk.confirm = true; const bx = document.getElementById('stkConfirm'); if (bx) { bx.innerHTML = stkConfirmHtml(); bx.scrollIntoView({block: 'center', behavior: 'smooth'}); } }
+function stkApply() {
+  if (!guardAdmin('僅管理者可以做耗材盤點')) return;
+  const p = stkPlan(); if (p.err.length) return stkCheck();
+  stkMapChanges().forEach(({m, cat, k}) => {   // 同分類的其他目錄移除這個機型，只留選的那一項
+    S.catalog.forEach(x => { if (x.category === cat && x.id !== k.id && Array.isArray(x.models)) x.models = x.models.filter(y => y !== m); });
+    k.models = [...(Array.isArray(k.models) ? k.models : []), m];
+  });
+  let nNew = 0, nUpd = 0;
+  p.items.forEach(({d, cat, qty, cell}) => {
+    if (cell.c) { if (isToner(cell.c) && isMerged(d)) setSharedStock(cell.c, qty); else cell.c.stock = qty; nUpd++; return; }
+    const k = cell.k, lr = cell.lr, ib = lr.bw, ic = d.hasColor ? (lr.color ?? null) : null;
+    const c = {id: uid(), deviceId: d.id, catalogId: k.id, category: k.category, name: k.name, basis: k.basis,
+      ratedLife: k.ratedLife, coverage: k.coverage ?? 100, unitCost: k.unitCost || 0, sellPrice: k.sellPrice || 0,
+      installBw: ib, installColor: ic, installTotal: ib + (ic || 0), installDate: iso(lr.dt), stock: qty, minStock: 0, leadDays: k.leadDays ?? 7};
+    S.consumables.push(c);
+    if (isMerged(d)) setSharedStock(c, qty);
+    nNew++;
+  });
+  const nDev = new Set(p.items.map(x => x.d.id)).size;
+  logOp('耗材盤點', `新建 ${nNew} 筆、更新 ${nUpd} 筆（${nDev} 台設備）`);
+  stk.vals.clear(); stk.confirm = false; stk.msg = `已儲存：新建 ${nNew} 筆、更新 ${nUpd} 筆（${nDev} 台設備）。`;
+  save(); toast(`耗材盤點已儲存：新建 ${nNew}、更新 ${nUpd}`); render();
+}
+function stkExport() {
+  if (!denyIO()) return;
+  const cats = ['黑色碳粉', ...CAT_COLOR];
+  const rows = [['設備編號（請勿修改）', '客戶', '機型', '安裝地點', ...cats.map(c => catLabel(c) + '（支）'), '說明']];
+  stkList().forEach(d => {
+    const cu = custOf(d), why = [];
+    const v = cats.map(cat => { if (!stkCats(d).includes(cat)) return '—'; const x = stkCell(d, cat); if (!x.ok) { why.push(`${catLabel(cat)}：${x.why}`); return '—'; } return x.val; });
+    rows.push([d.id, cu ? cu.name : '', d.model || '', d.location || '', ...v, why.join('；')]);
+  });
+  download(`printtown_耗材盤點_${iso(today())}.csv`, toCsv(rows), 'text/csv', true);
+}
+function stkImport(e) {
+  const input = e.target, file = input.files && input.files[0]; input.value = '';
+  if (!file || !denyIO()) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const rows = parseCsv(String(reader.result)); if (rows.length < 2) { stk.msg = '檔案沒有資料。'; return render(); }
+      const cats = ['黑色碳粉', ...CAT_COLOR]; let ok = 0, miss = 0, cells = 0, skip = 0;
+      rows.slice(1).forEach(r => {
+        const id = String(r[0] || '').trim(); if (!id) return;
+        let d = stkDevs().find(x => x.id === id);
+        if (!d) { const c2 = stkDevs().filter(x => (custOf(x) || {}).name === String(r[1] || '').trim() && String(x.model || '') === String(r[2] || '').trim() && String(x.location || '') === String(r[3] || '').trim()); if (c2.length === 1) d = c2[0]; }   // 編號被 Excel 改掉時，用客戶＋機型＋地點對
+        if (!d) { miss++; return; }
+        ok++;
+        cats.forEach((cat, i) => {
+          const s = String(r[4 + i] ?? '').trim(); if (s === '' || s === '—' || !stkCats(d).includes(cat)) return;
+          const x = stkCell(d, cat); if (!x.ok) { skip++; return; }
+          if (s !== x.cur) { stk.vals.set(x.key, s); cells++; }
+        });
+      });
+      stk.show = 'all'; stk.q = '';
+      stk.msg = `已從盤點表帶入 <b>${ok}</b> 台、<b>${cells}</b> 格有變動${miss ? `；${miss} 列找不到設備（可能已停用或刪除）` : ''}${skip ? `；${skip} 格無法建立（請看表格說明）` : ''}。請檢查畫面上的數字，再按「檢查並儲存」。`;
+      render();
+    } catch (err) { toast('匯入失敗：' + err.message); }
+  };
+  reader.readAsText(file, 'utf-8');
+}
 function settingsToolsHtml() {   // V97：只留一個入口；網址等技術設定在「進階與危險操作」
   const n = S.devices.filter(d => d.qrAt).length;
   return `<div class="card" id="setTools" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
     <span><b style="font-size:16px">QR 標籤列印</b>　<span class="muted">${n ? `已印過 ${n} 台` : '貼在設備上，工程師掃描就能新增保養紀錄'}</span></span>
-    <button class="primary" type="button" onclick="qrLabOpen([])">開啟 QR 標籤列印</button></div>`;
+    <button class="primary" type="button" onclick="qrLabOpen([])">開啟 QR 標籤列印</button></div>${isAdmin() ? `
+  <div class="card" id="setStock" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+    <span><b style="font-size:16px">耗材庫存盤點</b>　<span class="muted">一次設定每台事務設備放在客戶端的備用碳粉數量</span></span>
+    <button class="primary" type="button" onclick="stkOpen()">開啟耗材盤點</button></div>` : ''}`;
 }
 const setOpen = new Set();   // V97：設定頁各組的展開狀態
 function setGrpHtml(id, title, sum, inner, danger) {
@@ -4759,7 +5029,7 @@ function viewSettingsCore() {
   const rows = S.catalog.map(k => {
     const life = k.basis === 'days' ? `${fmt(k.ratedLife)} 天` : `${fmt(k.ratedLife)} 張 × ${k.coverage}% = ${fmt(k.ratedLife * k.coverage / 100)} 張`;
     const used = catUsage(k.id);
-    return `<tr><td><b>${esc(k.name)}</b><div class="muted">${esc(k.category)}・${BASIS_LABEL[k.basis]}</div></td>
+    return `<tr><td><b>${esc(k.name)}</b><div class="muted">${esc(k.category)}・${BASIS_LABEL[k.basis]}</div>${Array.isArray(k.models) && k.models.length ? `<div class="muted" style="font-size:12px">適用機型：${k.models.map(esc).join('、')}</div>` : ''}</td>
       <td style="font-size:13px">${life}</td><td class="num">${money(k.unitCost)}</td><td class="num">${money(k.sellPrice)}</td>
       <td class="num">${k.leadDays} 天</td><td class="num">${used}</td>
       <td><details><summary style="cursor:pointer">編輯</summary>
@@ -5141,7 +5411,7 @@ function viewDash() {
       <td>${e.flags.map(f => `<span class="tag t-warn">${esc(f)}</span>`).join('<br>')}</td></tr>`;
   }).join('');
 
-  return `
+  return `<div class="dash-sys" id="dashSys" style="display:none"><span class="muted">其他系統：</span><span id="ptSysDash"></span></div>
   <div class="stats">
     <div class="stat"><div class="muted">採購信號（近 30 日・見下方明細）</div><div class="n" style="color:var(--yellow)">${sigRecent.length}</div></div>
     <div class="stat"><div class="muted">21 天內可能用完（立即提醒）</div><div class="n" style="color:var(--danger)">${urgent.length}</div></div>
@@ -5476,9 +5746,22 @@ function devMatch(d, q, anyKind) {
   const c = S.customers.find(x => x.id === d.customerId) || {};
   if (tagFilter && !tagsOf(d).includes(tagFilter) && !tagsOf(c).includes(tagFilter)) return false;
   if (!q || !q.trim()) return true;
-  const hay = [c.name, devContract(d) || '未設定合約', c.phone, c.phone2, c.contact, c.address, tagNamesOf(c), d.location, d.brand, d.model, KIND[d.kind], kindCatLabel(catOfKind(d.kind)), kindIsPrint(d.kind) ? '複合機 印表機 影印機 複印機' : '',
-    tagNamesOf(d), d.kind === 'purifier' ? '商用空氣清淨機 空氣清淨機 淨化' : ''].join(' ').toLowerCase();
+  const hay = devHay(d, c);
   return q.trim().toLowerCase().split(/\s+/).every(w => hay.includes(w));
+}
+function devHay(d, c) {   // 「設備」頁搜尋比對的文字（客戶資料＋這台設備）；保養頁搜尋共用
+  return [c.name, devContract(d) || '未設定合約', c.phone, c.phone2, c.contact, c.address, tagNamesOf(c), d.location, d.brand, d.model, KIND[d.kind], kindCatLabel(catOfKind(d.kind)), kindIsPrint(d.kind) ? '複合機 印表機 影印機 複印機' : '',
+    tagNamesOf(d), d.kind === 'purifier' ? '商用空氣清淨機 空氣清淨機 淨化' : ''].join(' ').toLowerCase();
+}
+// V97：保養頁搜尋客戶＝「設備」頁同一套規則：客戶資料符合，或任一台設備（地點、品牌、機型、類別、合約、標籤）符合
+let _csMemo = null;   // 同一次畫面更新內的暫存（客戶→設備、比對結果），更新完自動清掉，資料改了不會用到舊結果
+function custSearchMatch(c, q) {
+  if (!q || !q.trim()) return true;
+  if (!_csMemo) { const by = new Map(); S.devices.forEach(d => { const a = by.get(d.customerId); if (a) a.push(d); else by.set(d.customerId, [d]); }); _csMemo = {by, res: new Map()}; queueMicrotask(() => { _csMemo = null; }); }
+  const key = q + '\u0000' + c.id; if (_csMemo.res.has(key)) return _csMemo.res.get(key);
+  const ws = q.trim().toLowerCase().split(/\s+/);
+  const r = custMatch(c, q) || (_csMemo.by.get(c.id) || []).some(d => devVisible(d) && (h => ws.every(w => h.includes(w)))(devHay(d, c)));
+  _csMemo.res.set(key, r); return r;
 }
 function custMatch(c, q) {
   if (!q || !q.trim()) return true;
@@ -5624,7 +5907,7 @@ function devListHtmlInner(slot) {
 /* ---- 耗材清空（v29）：管理者一次性清空；之後也可在設定頁手動清空 ---- */
 function consCardHtml() {
   return `<div class="card sec-set"><h2>耗材資料</h2>
-    <p class="note">目前有 ${S.consumables.length} 項耗材、${S.events.length} 筆更換事件。清空後可重新設定；耗材目錄不受影響。</p>
+    <p class="note">目前有 ${S.consumables.length} 項耗材、${S.events.length} 筆更換事件。清空後可到「設定」最上方的「耗材庫存盤點」一次重建；耗材目錄不受影響。</p>
     <button class="ghost danger" type="button" onclick="clearConsumables()">清空所有耗材與更換事件</button></div>`;
 }
 function clearConsumables() {
@@ -5728,7 +6011,7 @@ function planMatch(c) {
   if (!planQ.trim() && !planCustSel) return true;
   if (!planScope('all').has(c.id)) return false;
   if (planCustSel && c.id !== planCustSel) return false;
-  return custMatch(c, planQ);
+  return custSearchMatch(c, planQ);
 }
 function planStatText(id) {
   const o = planScope(planKind).get(id); if (!o) return '';
@@ -5739,16 +6022,41 @@ function setPlanCust(id) {
   if (id) { planOpen.add('c:' + id); if (!dueCustRows().some(x => x.units.some(u => u.c.id === id))) planOpen.add('rec'); }   // 這家本月沒有應保養設備（只有提早／額外的紀錄）→ 直接展開「本月已保養紀錄」
   render();
 }
+function planOtherList() {   // V97：搜尋時，本月不需保養（不在本月清單）但符合的客戶也列出，方便查歷史服務紀錄
+  const q = planQ.trim(); if (!q || dueFilt) return [];
+  const sc = planScope('all');
+  return cpkSorted(visCusts().filter(c => !sc.has(c.id) && (!planCustSel || c.id === planCustSel) && custSearchMatch(c, q)
+    && (planKind === 'all' || S.devices.some(d => d.customerId === c.id && devVisible(d) && catOfKind(d.kind) === planKind))));
+}
+function nextDueText(c) {
+  const t = today(), cur = t.getFullYear() * 12 + t.getMonth();
+  const ix = devsOf(c.id).map(d => skipDueIdx(d, cur).idx).filter(x => x != null);
+  return ix.length ? `下次應保養 ${Math.floor(Math.min(...ix) / 12)} 年 ${Math.min(...ix) % 12 + 1} 月` : '本月不需保養';
+}
 function planHintHtml() {
-  const q = planQ.trim(); if (!q) return '';
-  const sc = planScope('all'), t = today(), cur = t.getFullYear() * 12 + t.getMonth();
-  const miss = visCusts().filter(c => !sc.has(c.id) && custMatch(c, q));
-  if (!miss.length) return '';
-  const nextOf = c => {
-    const ix = devsOf(c.id).filter(d => devVisible(d) && devActive(d)).map(d => skipDueIdx(d, cur).idx).filter(x => x != null);
-    return ix.length ? `下次應保養 ${Math.floor(Math.min(...ix) / 12)} 年 ${Math.min(...ix) % 12 + 1} 月` : '本月不需保養';
-  };
-  return `<p class="note noprint" id="planHintP" style="margin:8px 0 0">「${esc(q)}」另外符合 <b>${miss.length}</b> 家<b>本月不需保養</b>的客戶（這裡的搜尋範圍只含本月應保養的客戶）：${miss.slice(0, 5).map(c => `${esc(c.name)}（${nextOf(c)}）`).join('、')}${miss.length > 5 ? ' …' : ''}</p>`;
+  const n = planOtherList().length; if (!n) return '';
+  return `<p class="note noprint" id="planHintP" style="margin:8px 0 0">另外 <b>${n}</b> 家<b>本月不需保養</b>的客戶也符合「${esc(planQ.trim())}」，列在本月清單下方「其他符合的客戶」，可以查歷史服務紀錄。
+    <button type="button" class="linkbtn" onclick="const e=document.getElementById('planOther'); if(e) e.scrollIntoView({behavior:'smooth',block:'start'})">跳到那裡 ↓</button></p>`;
+}
+function planOtherHtml() {
+  const all = planOtherList(); if (!all.length) return '';
+  const MAX = 50, list = all.slice(0, MAX);
+  const rows = list.map(c => {
+    const act = devsOf(c.id), stop = devsStoppedOf(c.id), any = act.length + stop.length;
+    let last = ''; act.concat(stop).forEach(d => visitsOf(d.id).forEach(l => { const k = typeof l.date === 'string' ? l.date.slice(0, 10) : iso(toDate(l.date)); if (k > last) last = k; }));
+    const kinds = [...new Set(act.map(d => kindCatLabel(catOfKind(d.kind))))].join('、');
+    const info = [any ? `${act.length} 台${stop.length ? `（另停用 ${stop.length} 台）` : ''}${kinds ? `｜${esc(kinds)}` : ''}` : '尚無設備', act.length ? esc(nextDueText(c)) : '', last ? `上次保養 ${esc(last)}` : (any ? '尚無保養紀錄' : '')].filter(Boolean).join('　');
+    const sub = [c.contact, c.phone ? '☎ ' + c.phone : '', c.address].filter(Boolean).map(esc).join('　');
+    return `<div class="due-unit" data-unit="${esc(c.id)}" data-other="1">
+      <div class="due-unit-h"><b>${esc(c.name)}</b><span class="muted">${info}</span></div>
+      ${sub ? `<div class="muted" style="font-size:13px;margin:0 0 6px">${sub}</div>` : ''}
+      ${any ? `<div class="sqrow"><button class="ghost" type="button" onclick="openHist('${c.id}')">${histCust === c.id ? '收合歷史服務紀錄' : '歷史服務紀錄'}</button>${act.length ? `<button class="ghost" type="button" onclick="openPlanCust('${c.id}')">${planCust === c.id ? '收合新增' : '新增保養紀錄'}</button>` : ''}</div>`
+        : `<div class="muted" style="font-size:13px">這位客戶還沒有設備，請到「設備」新增。</div>`}
+      <div class="plan-slot" data-pslot="${esc(c.id)}"></div></div>`;
+  }).join('');
+  return `<div class="card" id="planOther" style="margin-top:16px"><h2 style="margin:0 0 4px">其他符合「${esc(planQ.trim())}」的客戶（本月不需保養）｜${all.length} 家</h2>
+    <p class="note" style="margin:0 0 8px">這些客戶這個月不用保養；按「歷史服務紀錄」可查以前的服務紀錄，臨時到場也可以直接「新增保養紀錄」。</p>
+    ${rows}${all.length > MAX ? `<div class="empty">還有 ${all.length - MAX} 家沒列出，請多打幾個字縮小範圍。</div>` : ''}</div>`;
 }
 function cpkBoxHtml() {
   return `<div class="cpk"><label>客戶（輔助篩選）</label>
@@ -5846,7 +6154,7 @@ function signRows() {
   const s0 = iso(addDays(today(), -30)), s1 = iso(today());   // 比字串（YYYY-MM-DD）就好，資料多時比較快
   const all = S.logs
     .filter(l => { if (typeof l.date !== 'string') return false; const k = /^\d{4}-\d{2}-\d{2}$/.test(l.date) ? l.date : iso(toDate(l.date)); return k >= s0 && k <= s1; })   // 非 YYYY-MM-DD 的舊資料照樣算
-    .filter(l => { const d = devOfLog(l); if (!d || !devVisible(d)) return false; if (!planQ.trim()) return true; const c = S.customers.find(x => x.id === d.customerId); return !!c && custMatch(c, planQ); })   // 簽核不限本月應保養的客戶
+    .filter(l => { const d = devOfLog(l); if (!d || !devVisible(d)) return false; if (!planQ.trim()) return true; const c = S.customers.find(x => x.id === d.customerId); return !!c && custSearchMatch(c, planQ); })   // 簽核不限本月應保養的客戶
     .sort((a, b) => b.date.localeCompare(a.date));
   return {all, un: all.filter(l => !l.supSigned)};
 }

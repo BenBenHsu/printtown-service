@@ -6,7 +6,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.supabase.co; connect-src 'self' https://*.supabase.co wss://*.supabase.co; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <script>if (window.top !== window.self) { document.documentElement.style.display = 'none'; }</script>
 <link rel="icon" href="data:,">
-<title>普印通 設備保養系統 v100</title>
+<title>普印通 設備保養系統 v101</title>
 <style>
 :root{--yellow:#ca8a04;--bg:#f5f6f8;--card:#fff;--ink:#1d2433;--muted:#6b7280;--line:#e5e7eb;--brand:#1f5fbf;--warn:#b45309;--danger:#b91c1c;--ok:#15803d}
 *{box-sizing:border-box}
@@ -339,6 +339,72 @@ a.rt-go{display:inline-block;margin:4px 6px 4px 0;background:var(--brand,#1e5fbf
   body.qr-printing.qr-sheet #qrPrintArea{display:flex !important;flex-wrap:wrap;gap:2mm;align-content:flex-start}
   body.qr-printing.qr-sheet .qr-label{break-after:auto;page-break-after:auto;outline:.2mm dashed #94a3b8}
 }
+
+/* ===== V101：設備頁 4 個頁籤（資料／保養／耗材／更多）＋原始狀態 ===== */
+.dv-pane{display:none}
+.dv-wrap[data-tab="info"]>.dv-pane[data-pane="info"],.dv-wrap[data-tab="svc"]>.dv-pane[data-pane="svc"],.dv-wrap[data-tab="cons"]>.dv-pane[data-pane="cons"],.dv-wrap[data-tab="more"]>.dv-pane[data-pane="more"]{display:block}
+.dv-tabs{display:flex;gap:4px;margin:0 0 12px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:4px}
+.dv-tab{flex:1;position:relative;display:flex;align-items:center;justify-content:center;gap:6px;min-height:46px;background:none;border:0;border-radius:9px;font:inherit;font-size:16px;color:#4b5563;cursor:pointer}
+.dv-tab svg{width:22px;height:22px;flex:none}
+.dv-tab.on{color:var(--brand);font-weight:700;background:#eaf2ff}
+.dv-dot{position:absolute;top:8px;left:calc(50% - 13px);width:10px;height:10px;border-radius:50%;background:#d9730d;box-shadow:0 0 0 2px #fff}
+.dv-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+#dvBack{display:none}
+.dv-head{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:12px}
+.dv-head h2{margin:0;font-size:20px;line-height:1.3}
+.dv-head .dv-sub{font-size:15px;margin-top:2px}
+.card.sec-org{background:#fff;border-left:6px solid #64748b}
+.org-hd{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}.org-hd h2{margin:0}
+.org-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px 14px}.org-grid .full{grid-column:1/-1}
+.org-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}.org-row .full{grid-column:1/-1}.org-row input,.org-row select{width:100%}
+@media (min-width:641px){.org-row{grid-template-columns:repeat(3,minmax(0,1fr))}.org-row .full{grid-column:auto}}
+.org-form input#orgSn::placeholder{text-transform:none}
+.org-grid .k{font-size:13px;color:var(--muted)}.org-grid .v{font-size:16px;word-break:break-all}.org-grid .v.sn{font-weight:700;letter-spacing:.3px}
+.org-ph{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.org-ph figure{margin:0;width:112px}.org-ph a{display:block}
+.org-ph img{display:block;width:112px;height:84px;object-fit:cover;border-radius:8px;background:#e2e8f0}
+.org-ph figcaption{font-size:12px;color:var(--muted);margin-top:2px;line-height:1.3}
+.org-ph .org-del{margin-top:4px;width:100%;min-height:36px}
+.org-note{margin-top:12px}.org-note .k{font-size:13px;color:var(--muted)}.org-note .v{white-space:pre-wrap;font-size:15px}
+.org-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.org-acts button{min-height:44px;font-size:15px;padding:8px 16px}
+.org-form label{font-size:14px}.org-form input,.org-form select,.org-form textarea{font-size:16px}
+.dv-more{display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-radius:10px;margin-bottom:14px;overflow:hidden}
+.dv-more>.it{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;min-height:60px;padding:10px 14px;background:none;border:0;border-bottom:1px solid #eef0f3;font:inherit;color:inherit}
+.dv-more>.it:last-child{border-bottom:0}.dv-more>button.it{cursor:pointer}.dv-more>button.it:hover{background:#f8fafc}
+.dv-more .t{font-size:16px}.dv-more .s{font-size:14px;color:var(--muted);margin-top:2px}.dv-more .go{font-size:20px;color:#94a3b8}
+.dv-more a{color:#1d4ed8;font-weight:600}
+.dv-grp{margin:0 0 6px;font-size:14px;font-weight:700;color:#475569}
+.hist-list{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.hist-item{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:56px;text-align:left;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;color:inherit;cursor:pointer}
+.hist-item.new{background:#fef9c3}.hist-item.on{border-color:var(--brand);background:#eff6ff}
+.hist-item .hi-main{display:flex;flex-direction:column;gap:2px;min-width:0}.hi-top{font-size:16px}.hi-svc,.hi-cnt{font-size:15px}.hi-avg{font-size:13px;color:var(--muted)}
+.hist-item .go{font-size:20px;color:#94a3b8}
+.hist-crumb{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.hist-crumb button{min-height:44px;font-size:16px;font-weight:700;padding:8px 14px}
+.hist-nav{display:flex;justify-content:space-between;gap:8px;margin-bottom:10px}.hist-nav button{min-height:40px}
+.vp-list{margin-top:6px}.vp-list .us-row .k{flex:0 0 152px}.vp-list .us-row .v{min-width:0;word-break:break-word}
+#visitDetail h2{font-size:17px;line-height:1.4}
+.us-big{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
+.us-big .k{font-size:14px;color:var(--muted)}.us-big .n{font-size:26px;font-weight:700;line-height:1.25}.us-big .n small{font-size:14px;font-weight:400;color:var(--muted)}.us-big .d{font-size:14px}
+.us-list{margin-top:10px;border-top:1px solid var(--line)}
+.us-row{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}.us-row:last-child{border-bottom:0}.us-row .k{flex:0 0 104px;color:var(--muted);font-size:14px}.us-row .v{flex:1}
+.qr-acts{border:1px solid var(--line);padding:14px}.qr-acts .qr-big{margin-top:0}
+.qr-land#qrLand{padding:10px 14px}.qr-land#qrLand h2{font-size:20px;margin:2px 0}
+@media (max-width:640px){
+  body.dv-page header{position:sticky;top:0;z-index:16}
+  body.dv-page header h1,body.dv-page #nav,body.dv-page #ptSysTop{display:none}
+  body.dv-page #dvBack{display:inline-flex;align-items:center;min-height:40px;margin-right:auto;background:transparent;color:#fff;border:1px solid rgba(255,255,255,.55);border-radius:8px;padding:6px 14px;font:inherit;font-size:16px;cursor:pointer}
+  body.dv-page main{padding-bottom:96px}
+  body.dv-page .dv-tabs{position:fixed;left:0;right:0;bottom:0;z-index:15;margin:0;border:0;border-top:1px solid var(--line);border-radius:0;padding:4px 4px calc(4px + env(safe-area-inset-bottom));box-shadow:0 -2px 10px rgba(15,23,42,.06)}
+  body.dv-page .dv-tab{flex-direction:column;gap:2px;min-height:56px;font-size:15px}
+  body.dv-page .dv-tab svg{width:24px;height:24px}
+  body.dv-page .dv-dot{top:5px;left:calc(50% + 6px)}
+  body.dv-page .dv-wrap[data-edit="1"]>.dv-tabs{display:none}
+  body.dv-page #toast{bottom:96px}
+  .org-ph figure{width:calc((100% - 16px) / 3)}.org-ph img{width:100%;height:auto;aspect-ratio:4/3}
+  .org-acts button{flex:1 1 140px}
+}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" integrity="sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o" crossorigin="anonymous"></script>
 <script src="config.js"></script>
@@ -346,7 +412,8 @@ a.rt-go{display:inline-block;margin:4px 6px 4px 0;background:var(--brand,#1e5fbf
 </head>
 <body>
 <header>
-  <h1>普印通 設備保養系統 <span style="font-weight:400;font-size:13px;opacity:.85">v100</span></h1>
+  <h1>普印通 設備保養系統 <span style="font-weight:400;font-size:13px;opacity:.85">v101</span></h1>
+  <button id="dvBack" type="button" onclick="dvBack()">‹ 設備</button><!-- V101：手機設備頁的返回鍵（主選單此時收起） -->
   <nav id="nav" style="display:none" aria-label="主選單">
     <button data-v="dash" class="active" onclick="go('dash')">總覽</button>
     <button data-v="plan" onclick="go('plan')">保養</button>
@@ -2337,11 +2404,9 @@ function photoRowHtml(d) {
   const thumbs = ph.map(p => `<a href="#" data-path="${esc(p.path)}" onclick="openPhoto(this.dataset.path);return false" style="display:inline-block;margin:4px;width:110px">
       <img data-path="${esc(p.thumb || p.path)}" alt="${esc(p.name)}" style="width:110px;height:82px;object-fit:cover;border-radius:6px;background:#eee;border:1px solid #ddd;display:block">
       <div class="muted" style="font-size:11px;overflow:hidden;white-space:nowrap">${esc(p.name)}</div></a>`).join('');
-  return `<tr><td colspan="3"><div style="font-size:13px;margin:6px 0"><b>設備照片</b>（${ph.length} 張）</div>
-    <div>${thumbs || '<span class="muted">尚無照片</span>'}</div>
-    <form onsubmit="uploadPhoto(event,'${d.id}')" class="form-row" style="margin:8px 0 0">
-      <div><input type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" required></div>
-      <div><button class="ghost" type="submit">上傳照片</button></div></form></td></tr>`;
+  if (!ph.length) return '';   // V101：沒有舊照片就不顯示這一列
+  return `<tr><td colspan="3"><div style="font-size:13px;margin:6px 0"><b>設備照片</b>（${ph.length} 張）<span class="muted">　新的照片請到設備頁「資料」頁籤的「原始狀態」加入。</span></div>
+    <div>${thumbs}</div></td></tr>`;
 }
 async function loadPhotoThumbs() {
   if (!cloudReady || !sb) return;
@@ -2991,7 +3056,7 @@ function qrOpen(id) {
   if (!dev || !c) { qrMiss = {id, why: 'none'}; toast('找不到這台設備：可能已被刪除或換機。請到「設備」頁搜尋客戶。'); render(); return false; }
   if (!devVisible(dev) || !custVisible(c)) { qrMiss = {id, why: 'perm'}; toast('您的身分沒有權限查看這台設備'); render(); return false; }
   qrMiss = null; qrFocus = dev.id; qrSaved = null; thisRec = null; qrPrinted = null; qrLab.open = false; qrNoteDev = lastNoteOf(dev.id) ? dev.id : null;
-  selDev = dev.id; devPanel = null; quickDev = null; editDevId = null; chartIdx = null;
+  selDev = dev.id; devPanel = null; quickDev = null; editDevId = null; chartIdx = null; devTabDev = null; originEdit = null;   // V101：每次掃 QR 都回到「保養」頁籤
   if (typeof remReset === 'function') remReset();
   view = 'manage'; qrScrollTop = true; render();
   return true;
@@ -3028,7 +3093,7 @@ function qrNoteMaskHtml(dev) {
     <div class="qr-row"><button class="primary" type="button" onclick="qrMaskClose('qrNoteMask')">我知道了</button>
       <button class="ghost" type="button" onclick="qrMaskClose('qrNoteMask');qrLastOpen('${esc(dev.id)}')">看上次保養紀錄</button></div></div></div>`;
 }
-function qrToHist() { svcHistOpen = true; const el = document.getElementById('svcHist'); if (el) { el.open = true; el.scrollIntoView({block: 'start'}); } }
+function qrToHist() { svcHistOpen = true; dvTab('svc'); const el = document.getElementById('svcHist'); if (el) { el.open = true; el.scrollIntoView({block: 'start'}); } }
 function qrRecBlockHtml(dev, v, mm) {   // V82：一筆服務紀錄的內容（日期、張數、各欄位、照片縮圖）
   const pr = isPrint(dev);
   const sg = x => x == null ? '—' : (x > 0 ? '+' : '') + fmt(x);
@@ -3146,7 +3211,7 @@ function qrThisOpen(devId, logId, edit) {
   qrMaskClose('qrLastMask'); qrMaskClose('qrNoteMask');
   const l = logId ? visitsOf(devId).find(x => x.id === logId) : qrTodayLogs(dev).pop();
   if (!l) return toast(logId ? '找不到此服務紀錄' : '今天這台設備還沒有服務紀錄');
-  thisRec = {dev: devId, id: l.id, edit: !!edit}; render(); setTimeout(qrThisScroll, 0);
+  thisRec = {dev: devId, id: l.id, edit: !!edit}; devTab = 'svc'; histDetailOn = false; render(); setTimeout(qrThisScroll, 0);
 }
 function qrThisEditOn() { if (thisRec) { thisRec.edit = true; render(); setTimeout(qrThisScroll, 0); } }
 function qrThisCancel() { if (thisRec) { thisRec.edit = false; render(); setTimeout(qrThisScroll, 0); } }
@@ -3191,12 +3256,14 @@ function qrPageHtml(dev) {
   const id = esc(dev.id);
   const saved = qrSaved && qrSaved.dev === dev.id ? `<div class="alert-box qr-ok" id="qrSaved">已儲存「${esc(qrSaved.date)}」的保養紀錄。${qrSaved.photos ? `已把今天拍的 ${qrSaved.photos} 張照片併進這筆紀錄。` : ''}
       <div class="qr-row"><button class="primary" type="button" onclick="qrNew('${id}')">再新增一筆</button>${qrSaved.id ? `<button class="ghost" type="button" id="qrSavedView" onclick="qrThisOpen('${id}','${esc(qrSaved.id)}')">查看／修改本次紀錄</button>` : ''}<button class="ghost" type="button" onclick="qrExit()">回設備頁</button></div></div>` : '';
-  const head = `<div class="card qr-land" id="qrLand" data-dev="${id}">
+  dvTabFor(dev);
+  const head = `<div class="card qr-land" id="qrLand" data-dev="${id}" style="margin-bottom:12px">
     <span class="qr-chip">已由設備 QR 標籤開啟</span>
     <h2>${esc(c.name || '')}</h2>
     <div class="qr-sub"><b>${esc(KIND[dev.kind] || '')}</b>｜${esc(dev.brand || '')} ${esc(dev.model || '')}${dev.location ? '｜' + esc(dev.location) : ''}</div>
-    ${sub ? `<div class="muted" style="font-size:14px">${esc(sub)}</div>` : ''}
-    <div class="muted" style="font-size:13px;margin-top:4px">請先核對：上面的客戶、機型、地點要和眼前這台設備一樣，再新增紀錄。</div>
+</div>`;
+  const acts = `<div class="card qr-acts" id="qrActs" data-dev="${id}">
+    <div class="muted" style="font-size:13px;margin-bottom:10px">請先核對：上面的客戶、機型、地點要和眼前這台設備一樣，再新增紀錄。</div>
     ${saved}${qrPrintedHtml()}${qrNoteBannerHtml(dev)}
     ${qrTodayLogs(dev).length ? `<button class="primary qr-big" type="button" id="qrNewBtn" onclick="qrThisOpen('${id}')">今天已有 ${qrTodayLogs(dev).length} 筆：查看／修改本次紀錄</button>
     <div class="qr-row"><button class="ghost qr-act" type="button" id="qrNewMore" onclick="qrNew('${id}')">再新增一筆</button></div>` : `<button class="primary qr-big" type="button" id="qrNewBtn" onclick="qrNew('${id}')">新增保養紀錄</button>`}
@@ -3205,12 +3272,15 @@ function qrPageHtml(dev) {
     <div class="muted" id="qrCamInfo" style="font-size:12px;margin-top:4px">${esc(camInfoText(dev))}</div>
     ${visitsOf(dev.id).length ? `<div class="qr-row"><button class="ghost qr-act" id="qrLastBtn" type="button" onclick="qrLastOpen('${id}')">上次保養紀錄</button>
       <button class="ghost qr-act" type="button" onclick="qrToHist()">歷史服務紀錄</button></div>` : ''}
-    <div class="qr-row"><button class="ghost" type="button" onclick="qrToCust('${esc(c.id)}')">看此客戶的其他設備</button>
-      <button class="ghost" type="button" onclick="qrExit()">回設備頁</button></div></div>`;
+    </div>`;
   const noteMask = qrNoteDev === dev.id && lastNoteOf(dev.id) ? qrNoteMaskHtml(dev) : '';
-  return head + noteMask + qrThisHtml(dev) + `<div id="qrPanel" data-dev="${id}">${serviceHtml(dev)}
-    <details class="card fold-card" id="qrMore" ${qrMoreOpen ? 'open' : ''} ontoggle="qrMoreOpen=this.open"><summary>設備資料與耗材<span class="fold-sum">機型、月均、提醒、耗材</span></summary>
-      ${(deviceHtml(dev) + remindHtml(dev, true) + consHtml(dev)).replace(/class="card /g, 'class="cons-sub ').replace(/class="card"/g, 'class="cons-sub"')}</details></div>`;
+  if (histDetailOn && visitsOf(dev.id).length) return head + noteMask + histPageHtml(dev);   // 下一層：某一筆保養紀錄的畫面（沒有頁籤，按返回回到清單）
+  histDetailOn = false;
+  // V101：原本一長條（保養表單＋歷史＋設備資料與耗材）改成 4 個頁籤；聯絡電話、其他設備、編輯都在「更多」
+  const panes = dvPane('info', deviceHtml(dev) + originHtml(dev))
+    + dvPane('svc', acts + qrThisHtml(dev) + usageHtml(dev) + `<div id="qrPanel" data-dev="${id}">${serviceHtml(dev)}</div>`)
+    + dvPane('cons', remindHtml(dev, true) + consHtml(dev)) + dvPane('more', moreHtml(dev));
+  return head + noteMask + dvWrapHtml(dev, panes);
 }
 
 /* ---- QR 產生（qrcode-generator，MIT；容錯 M） ---- */
@@ -3906,11 +3976,13 @@ function go(v) {
   render();
 }
 function render() {
-  LOGIDX = null; formDirty = false; planScopeCache = null;
-  if (!curStaff()) { $('#main').innerHTML = loginHtml(); $('#nav').style.display = 'none'; $('#roleBox').style.display = 'none'; whoClose(); return; }
+  LOGIDX = null; formDirty = false; planScopeCache = null; dvPageOn = false;
+  if (!curStaff()) { document.body.classList.remove('dv-page'); $('#main').innerHTML = loginHtml(); $('#nav').style.display = 'none'; $('#roleBox').style.display = 'none'; whoClose(); return; }
   if ((view === 'ops' || view === 'stock') && !isAdmin()) view = 'dash';
   const fn = {dash:viewDash, plan:viewPlan, manage:viewManage, settings:viewSettings, me:viewMe, ops:viewOps, stock:viewStock}[view] || viewDash;
   $('#main').innerHTML = qrMissHtml() + fn();
+  document.body.classList.toggle('dv-page', dvPageOn);   // V101：設備頁（手機：主選單收成返回鍵、頁籤固定在底部）
+  { const bk = document.getElementById('dvBack'); if (bk) bk.textContent = dvPageOn && histDetailOn && document.getElementById('histPage') ? '‹ 歷史紀錄' : '‹ 設備'; }
   if (view === 'plan') planPanelsPlace();
   if (qrScrollTop) { qrScrollTop = false; window.scrollTo(0, 0); }
   if (pendingScroll) {
@@ -3919,7 +3991,7 @@ function render() {
     if (el) { (el.closest('.card') || el).scrollIntoView({block: 'start'}); const f = (isMobileW() && el.querySelector('input[name="color"]')) || el.querySelector('input[name="bw"], input[name="color"], textarea[name="serviceRecord"]'); if (f) f.focus({preventScroll: true}); }
   }
   if (view === 'stock') stkSync();
-  if (pendingPanelScroll) { pendingPanelScroll = false; const pe = document.getElementById('devPanel'); if (pe) pe.scrollIntoView({block: 'start'}); }
+  if (pendingPanelScroll) { pendingPanelScroll = false; const pe = document.getElementById('devPanel'); if (pe) { if (dvPageOn && isMobileW()) window.scrollTo(0, 0); else pe.scrollIntoView({block: 'start'}); } }
   const sb = document.querySelector('#navSettings'); if (sb) sb.style.display = '';
   const ob = document.querySelector('#navOps'); if (ob) ob.style.display = isAdmin() ? '' : 'none';
   ptMenu();
@@ -5641,7 +5713,7 @@ function ensureSel() {
   selCust = dev ? dev.customerId : (S.customers.length ? S.customers[0].id : null);
 }
 function pickDev(id) { selDev = id; devPanel = id; chartIdx = null; pendingPanelScroll = true; render(); }
-function goVisit(i) { chartIdx = i; render(); setTimeout(() => { const el = document.getElementById('visitDetail'); if (el) el.scrollIntoView({block: 'start'}); }, 0); }
+function goVisit(i) { chartIdx = i; histDetailOn = true; editLogId = null; render(); if (document.getElementById('histPage')) window.scrollTo(0, 0); else setTimeout(() => { const el = document.getElementById('visitDetail'); if (el) el.scrollIntoView({block: 'start'}); }, 0); }   // V101：進到下一層
 let LOGIDX = null;   // 設備 → 已排序的服務紀錄（重繪或資料變動時清除）
 function logIdx() {
   if (LOGIDX) return LOGIDX;
@@ -5731,12 +5803,299 @@ let devKind = 'all', devCust = '', quickDev = null, pendingScroll = false;
 // V50：目前展開「設備紀錄」的設備（只在按「快速紀錄」「查看設備」或新增設備後展開；顯示在該客戶的設備列表正下方）
 let devPanel = null, pendingPanelScroll = false;
 const panelDev = () => S.devices.find(d => d.id === devPanel && devVisible(d)) || null;
+/* ================= V101：設備頁 4 個頁籤（資料／保養／耗材／更多）＋原始狀態 ================= */
+let devTab = 'info', devTabDev = null, dvPageOn = false, originEdit = null, orgBusy = false;
+const DV_TABS = [['info', '資料'], ['svc', '保養'], ['cons', '耗材'], ['more', '更多']];
+const DV_ICON = {
+  info: '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5M12 8h.01"></path></svg>',
+  svc: '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"></rect><path d="M9 13l2 2 4-4"></path></svg>',
+  cons: '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8l8-4 8 4v8l-8 4-8-4z"></path><path d="M4 8l8 4 8-4M12 12v8"></path></svg>',
+  more: '<svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor" stroke="none"><circle cx="6" cy="12" r="1.7"></circle><circle cx="12" cy="12" r="1.7"></circle><circle cx="18" cy="12" r="1.7"></circle></svg>'};
+// 換了一台設備：掃 QR 進來停在「保養」，從清單點進來停在「資料」
+function dvTabFor(dev) {
+  if (devTabDev !== dev.id) { devTabDev = dev.id; devTab = qrFocus === dev.id ? 'svc' : 'info'; originEdit = null; histDetailOn = false; histSeen = null; }
+  if (!DV_TABS.some(x => x[0] === devTab)) devTab = 'info';
+  return devTab;
+}
+function dvTab(t) {   // 切換頁籤：只換顯示的區塊，不重畫整頁（填到一半的內容不會不見）
+  if (!DV_TABS.some(x => x[0] === t)) return;
+  devTab = t;
+  const w = document.querySelector('.dv-wrap');
+  if (w) { w.dataset.tab = t; w.querySelectorAll('.dv-tab').forEach(b => { const on = b.dataset.t === t; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); }); }
+  if (dvPageOn && isMobileW()) window.scrollTo(0, 0);
+  if (cloudReady) loadPhotoThumbs();
+}
+function dvBack() { if (histDetailOn && qrFocus) return histDetailHide(); if (qrFocus) qrExit(); else closeDevPanel(); }   // 在下一層時，返回＝回上一層
+function dvTabsHtml(dev) {
+  const dot = reminderItems(dev).length > 0;
+  return `<div class="dv-tabs" role="tablist" aria-label="設備頁籤">${DV_TABS.map(([k, n]) => `<button type="button" role="tab" class="dv-tab${k === devTab ? ' on' : ''}" data-t="${k}" aria-selected="${k === devTab ? 'true' : 'false'}" onclick="dvTab('${k}')">${DV_ICON[k]}<span>${n}</span>${k === 'cons' && dot ? '<span class="dv-dot" title="有耗材要更換或有提醒"></span><span class="dv-sr">（有提醒）</span>' : ''}</button>`).join('')}</div>`;
+}
+const dvPane = (k, html) => `<section class="dv-pane" data-pane="${k}" role="tabpanel">${html}</section>`;
+function dvWrapHtml(dev, panes) {
+  return `<div class="dv-wrap" data-dev="${esc(dev.id)}" data-tab="${dvTabFor(dev)}" data-edit="${originEdit === dev.id ? 1 : 0}">${dvTabsHtml(dev)}${panes}</div>`;
+}
+function dvHeadHtml(dev) {
+  const c = custOf(dev) || {};
+  return `<div class="dv-head"><h2>${esc(c.name || '')}</h2><div class="dv-sub"><b>${esc(KIND[dev.kind] || '')}</b>｜${esc(dev.brand || '')} ${esc(dev.model || '')}${dev.location ? '｜' + esc(dev.location) : ''}${devActive(dev) ? '' : ' <span class="tag t-gray">已停用</span>'}</div></div>`;
+}
+
+/* ---- 原始狀態：交機時的機器序號、網路設定、照片、備註（存在設備資料的 origin 欄位；舊版程式不認得這個欄位，也不會動到它） ---- */
+const ORG_MAX = {sn: 60, by: 30, ip: 45, mac: 30, note: 600}, ORG_PHOTO_MAX = 12;
+const ORG_IPMODES = ['固定 IP', '自動取得（DHCP）'];
+function orgOf(dev) {
+  const o = dev && dev.origin && typeof dev.origin === 'object' && !Array.isArray(dev.origin) ? dev.origin : {};
+  const s = k => typeof o[k] === 'string' ? o[k] : '';
+  return {sn: s('sn'), date: s('date'), by: s('by'), ip: s('ip'), ipMode: s('ipMode'), mac: s('mac'), note: s('note'),
+    photos: (Array.isArray(o.photos) ? o.photos : []).filter(p => p && typeof p === 'object' && typeof p.path === 'string' && /^devices\//.test(p.path))};
+}
+// 畫面上顯示用：序號沒填時帶出「原廠保固」的機號，交機日期沒填時帶出「安裝時間」（都只是顯示，不會改資料）
+function orgShown(dev) {
+  const o = orgOf(dev), w = dev.warranty && typeof dev.warranty === 'object' ? dev.warranty : {};
+  return {...o, sn: o.sn || (featOn(dev, 'warranty') && typeof w.no === 'string' ? w.no : ''), date: o.date || (typeof dev.installDate === 'string' ? dev.installDate : '')};
+}
+const orgHasNet = dev => isPrint(dev);            // 清淨機、臭氧機等沒有網路設定
+const orgCan = dev => !!dev && devVisible(dev);   // 看得到這台設備的人都能填（和設備資料的修改權限一致）
+function orgMacNorm(v) {   // 12 碼十六進位 → AA:BB:CC:DD:EE:FF；其他回傳 null
+  const h = String(v || '').replace(/[^0-9a-fA-F]/g, '').toUpperCase();
+  return h.length === 12 && /^[\s0-9a-fA-F:.\-]+$/.test(String(v)) ? h.match(/../g).join(':') : null;
+}
+function orgIpOk(v) {      // 純數字加點的寫法必須是合法的 IPv4；其他寫法（主機名稱、IPv6）不擋
+  if (!/^[\d.]+$/.test(v)) return true;
+  const p = v.split('.');
+  return p.length === 4 && p.every(x => /^\d{1,3}$/.test(x) && +x <= 255);
+}
+function orgPhotosHtml(dev, edit) {
+  const ph = orgOf(dev).photos;
+  if (!CLOUD_ON) return edit ? '<div class="muted">照片需啟用雲端同步後才能上傳與查看。</div>' : '';
+  if (!ph.length) return edit ? `<div class="muted" style="margin-top:8px">還沒有照片。建議拍${orgHasNet(dev) ? '「設定報表」和「序號貼紙」' : '「序號貼紙」和「安裝位置」'}各一張。</div>` : '';
+  return `<div class="org-ph">${ph.map(p => `<figure><a href="#" data-path="${esc(p.path)}" title="點一下看大圖" onclick="openPhoto(this.dataset.path);return false"><img data-path="${esc(p.thumb || p.path)}" alt="${esc(p.name || '原始狀態照片')}"></a>
+    <figcaption>${esc(String(p.at || '').slice(0, 10))}${p.by ? '・' + esc(p.by) : ''}</figcaption>${edit ? `<button class="ghost danger org-del" type="button" data-path="${esc(p.path)}" onclick="orgPhotoDel('${esc(dev.id)}',this.dataset.path)">移除</button>` : ''}</figure>`).join('')}</div>`;
+}
+function originHtml(dev) {
+  const can = orgCan(dev), net = orgHasNet(dev), id = esc(dev.id);
+  if (originEdit === dev.id && can) return originFormHtml(dev);
+  const o = orgShown(dev), cell = (k, v, cls) => v ? `<div${cls === 'full' ? ' class="full"' : ''}><div class="k">${k}</div><div class="v${cls === 'sn' ? ' sn' : ''}">${esc(v)}</div></div>` : '';
+  const cells = cell('機器序號', o.sn, 'sn') + cell('交機日期', o.date) + (net ? cell('IP 位址', o.ip) + cell('取得方式', o.ipMode) + cell('網卡位址（MAC）', o.mac, 'full') : '') + cell('交機人員', o.by);
+  const empty = !cells && !o.photos.length && !o.note;
+  return `<div class="card sec-org" id="orgCard" data-dev="${id}">
+    <div class="org-hd"><h2>原始狀態 <span class="muted" style="font-weight:400">交機時的紀錄</span></h2>${can ? `<button class="ghost" type="button" id="orgEditBtn" style="min-height:40px;font-size:15px;padding:6px 16px" onclick="orgEditOn('${id}')">${empty ? '填寫' : '編輯'}</button>` : ''}</div>
+    ${empty ? `<div class="muted" style="font-size:14px">還沒有填寫。交機後按「填寫」，記下機器序號${net ? '、網路設定' : ''}，並拍下${net ? '設定報表和' : ''}序號貼紙；之後報修、換人接手都查得到。</div>` : ''}
+    ${cells ? `<div class="org-grid">${cells}</div>` : ''}
+    <div id="orgPhotos">${orgPhotosHtml(dev, false)}</div>
+    ${o.note ? `<div class="org-note"><div class="k">備註</div><div class="v">${esc(o.note)}</div></div>` : ''}</div>`;
+}
+function originFormHtml(dev) {
+  const o = orgShown(dev), net = orgHasNet(dev), id = esc(dev.id), me = curStaff();
+  const modes = ORG_IPMODES.includes(o.ipMode) || !o.ipMode ? ORG_IPMODES : [o.ipMode, ...ORG_IPMODES];
+  return `<div class="card sec-org" id="orgCard" data-dev="${id}"><div class="org-hd"><h2>編輯原始狀態</h2></div>
+    <form id="orgForm" class="org-form" onsubmit="orgSave(event,'${id}')" oninput="formDirty=true">
+      <div class="org-row">
+        <div class="full"><label for="orgSn">機器序號</label><input id="orgSn" name="sn" maxlength="${ORG_MAX.sn}" value="${esc(o.sn)}" autocomplete="off" autocapitalize="characters" spellcheck="false" style="text-transform:uppercase" placeholder="機身貼紙或設定報表上的序號"><div class="muted" style="font-size:13px;margin-top:2px">英文字母會自動轉成大寫</div></div>
+        <div><label for="orgDate">交機日期</label><input id="orgDate" name="date" type="date" value="${esc(o.date)}"></div>
+        <div><label for="orgBy">交機人員</label><input id="orgBy" name="by" maxlength="${ORG_MAX.by}" value="${esc(o.by || (o.sn || o.date ? '' : (me ? me.name : '')))}" autocomplete="off"></div>
+      </div>
+      ${net ? `<h3 style="margin:4px 0 8px;font-size:15px">網路設定</h3><div class="org-row">
+        <div><label for="orgIp">IP 位址</label><input id="orgIp" name="ip" maxlength="${ORG_MAX.ip}" value="${esc(o.ip)}" inputmode="decimal" autocomplete="off" placeholder="例如 192.168.1.50"></div>
+        <div><label for="orgMode">取得方式</label><select id="orgMode" name="ipMode"><option value="">未填</option>${modes.map(m => `<option ${m === o.ipMode ? 'selected' : ''}>${esc(m)}</option>`).join('')}</select></div>
+        <div class="full"><label for="orgMac">網卡位址（MAC）</label><input id="orgMac" name="mac" maxlength="${ORG_MAX.mac}" value="${esc(o.mac)}" autocomplete="off" autocapitalize="characters" placeholder="例如 08:00:37:A1:2C:5E"></div>
+      </div>` : ''}
+      <h3 style="margin:4px 0 8px;font-size:15px">照片</h3>
+      ${CLOUD_ON ? `<div class="org-acts" style="margin-top:0"><button class="primary" type="button" id="orgCamBtn" onclick="orgPick('${id}',true)">📷 拍照</button><button class="ghost" type="button" id="orgAlbumBtn" onclick="orgPick('${id}',false)">從相簿選照片</button></div>` : ''}
+      <div id="orgPhotos">${orgPhotosHtml(dev, true)}</div>
+      <div class="muted" style="font-size:13px;margin-top:6px">照片選好就會上傳並自動壓縮，已填的內容不會被清掉。最多 ${ORG_PHOTO_MAX} 張。</div>
+      <div class="form-row" style="margin-top:12px"><div style="grid-column:1/-1"><label for="orgNote">備註</label><textarea class="taBox" id="orgNote" name="note" rows="3" maxlength="${ORG_MAX.note}" placeholder="例如：掃描資料夾路徑、傳真號碼、管理頁怎麼連。請不要寫密碼。">${esc(o.note)}</textarea></div></div>
+      <div class="org-acts"><button class="primary" type="submit">儲存原始狀態</button><button class="ghost" type="button" onclick="orgEditOff()">取消</button></div>
+    </form></div>`;
+}
+function orgEditOn(id) { const dev = S.devices.find(d => d.id === id); if (!orgCan(dev)) return toast('您的身分沒有權限修改這台設備'); originEdit = id; devTab = 'info'; render(); const c = document.getElementById('orgCard'); if (c) c.scrollIntoView({block: 'start'}); }
+function orgEditOff() { originEdit = null; render(); const c = document.getElementById('orgCard'); if (c && !(dvPageOn && isMobileW())) c.scrollIntoView({block: 'nearest'}); }
+function orgSave(e, id) {
+  e.preventDefault();
+  const dev = S.devices.find(d => d.id === id); if (!dev) return toast('找不到這台設備');
+  if (!orgCan(dev)) return toast('您的身分沒有權限修改這台設備');
+  const f = new FormData(e.target), g = (k, n) => String(f.get(k) ?? '').replace(/[\r\t]+/g, ' ').trim().slice(0, n);
+  const sn = g('sn', ORG_MAX.sn).replace(/\n+/g, ' ').toUpperCase(), by = g('by', ORG_MAX.by).replace(/\n+/g, ' '), note = g('note', ORG_MAX.note);
+  const date = String(f.get('date') || '').trim();
+  if (date && !(/^\d{4}-\d{2}-\d{2}$/.test(date) && !isNaN(Date.parse(date)))) return toast('交機日期的格式不對，請重新選擇日期');
+  let ip = '', ipMode = '', mac = '';
+  if (orgHasNet(dev)) {
+    ip = g('ip', ORG_MAX.ip).replace(/\s+/g, '');
+    if (ip && !orgIpOk(ip)) return toast('IP 位址看起來不對（例如 192.168.1.50），請再確認');
+    ipMode = g('ipMode', 30); if (ipMode && !ORG_IPMODES.includes(ipMode) && ipMode !== orgOf(dev).ipMode) ipMode = '';
+    const rawMac = g('mac', ORG_MAX.mac);
+    if (rawMac) { mac = orgMacNorm(rawMac); if (!mac) return toast('網卡位址應該是 12 碼英數字（例如 08:00:37:A1:2C:5E），請再確認'); }
+  } else { const old = orgOf(dev); ip = old.ip; ipMode = old.ipMode; mac = old.mac; }   // 這個類別不顯示網路欄位：原本若有資料照樣保留
+  const next = {}; Object.entries({sn, date, by, ip, ipMode, mac, note}).forEach(([k, v]) => { if (v) next[k] = v; });
+  const ph = orgOf(dev).photos; if (ph.length) next.photos = ph;
+  if (Object.keys(next).length) dev.origin = next; else delete dev.origin;
+  originEdit = null;
+  logOp('修改原始狀態', `${custName(dev)}｜${dev.model || ''}${sn ? '｜序號 ' + sn : ''}`);
+  save(); toast('已儲存原始狀態'); render();
+  const c = document.getElementById('orgCard'); if (c && !(dvPageOn && isMobileW())) c.scrollIntoView({block: 'nearest'});
+}
+function orgPhotosRefresh(dev) {   // 只更新照片那一塊（表單裡還沒儲存的內容不會被清掉）
+  const el = document.getElementById('orgPhotos'), card = document.getElementById('orgCard');
+  if (!el || !card || card.dataset.dev !== dev.id) return;
+  el.innerHTML = orgPhotosHtml(dev, originEdit === dev.id);
+  if (cloudReady) loadPhotoThumbs();
+}
+function orgPick(devId, camera) {
+  if (!CLOUD_ON) return toast('照片需要啟用雲端同步');
+  if (!cloudReady) return toast('雲端尚未連線，暫時無法上傳照片');
+  document.querySelectorAll('input.org-cam-in').forEach(x => x.remove());
+  const inp = document.createElement('input');
+  inp.type = 'file'; inp.accept = 'image/*'; inp.className = 'org-cam-in'; inp.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0;width:1px;height:1px';   // 不用 display:none（部分手機瀏覽器不肯開相機）
+  if (camera) inp.setAttribute('capture', 'environment'); else inp.multiple = true;
+  inp.onchange = async () => { const fs = [...(inp.files || [])]; inp.remove(); for (const f of fs) { if (!(await orgPhotoAdd(devId, f))) break; } };
+  document.body.appendChild(inp); inp.click();
+}
+async function orgPhotoAdd(devId, file) {
+  if (orgBusy) { toast('上一張照片還在處理中，請稍候'); return false; }
+  const dev = S.devices.find(x => x.id === devId); if (!dev) { toast('找不到這台設備'); return false; }
+  if (!orgCan(dev)) { toast('您的身分沒有權限修改這台設備'); return false; }
+  if (!cloudReady) { toast('雲端尚未連線，無法上傳照片'); return false; }
+  if (orgOf(dev).photos.length >= ORG_PHOTO_MAX) { toast(`原始狀態最多放 ${ORG_PHOTO_MAX} 張照片，請先移除不需要的`); return false; }
+  if (!(await isImageBytes(file))) { toast('檔案內容不是有效的照片，已取消'); return false; }
+  if (file.size > 25 * 1024 * 1024) { toast('照片檔案過大（上限 25MB）'); return false; }
+  orgBusy = true;
+  try {
+    toast('照片處理中…');
+    const sh = await shrinkPhoto(file);
+    if (!sh || !sh.main) { toast('這張照片無法處理（格式不支援），請再拍一次'); return false; }
+    const base = `devices/${devId}/origin/${uid()}`;   // 第一層必須是 devices（儲存桶上傳規則）
+    toast('照片上傳中…');
+    const r1 = await sb.storage.from('photos').upload(base + '.jpg', sh.main, {contentType: 'image/jpeg'});
+    if (r1.error) { toast('照片上傳失敗：' + r1.error.message); return false; }
+    let tpath = '';
+    if (sh.thumb) { const r2 = await sb.storage.from('photos').upload(base + '-t.jpg', sh.thumb, {contentType: 'image/jpeg'}); if (!r2.error) tpath = base + '-t.jpg'; }
+    const at = photoStampText(), by = curStaff() ? curStaff().name : '';
+    const cur = S.devices.find(x => x.id === devId); if (!cur) return false;
+    const o = cur.origin && typeof cur.origin === 'object' && !Array.isArray(cur.origin) ? cur.origin : (cur.origin = {});
+    o.photos = orgOf(cur).photos.concat([{path: base + '.jpg', thumb: tpath, name: 'origin-' + at.replace(/\D/g, '') + '.jpg', at, by}]);
+    logOp('上傳原始狀態照片', `${custName(cur)}｜${cur.model || ''}`);
+    save(); orgPhotosRefresh(cur); toast('已加入原始狀態照片');
+    return true;
+  } finally { orgBusy = false; }
+}
+function orgPhotoDel(devId, path) {
+  const dev = S.devices.find(x => x.id === devId); if (!dev) return toast('找不到這台設備');
+  if (!orgCan(dev)) return toast('您的身分沒有權限修改這台設備');
+  if (!confirmTwice('要把這張照片從原始狀態移除嗎？')) return;
+  const ph = orgOf(dev).photos, left = ph.filter(p => p.path !== path);
+  if (left.length === ph.length) return;
+  if (left.length) dev.origin.photos = left; else { delete dev.origin.photos; if (!Object.keys(dev.origin).length) delete dev.origin; }
+  logOp('移除原始狀態照片', `${custName(dev)}｜${dev.model || ''}`);
+  save(); orgPhotosRefresh(dev); toast('已移除這張照片');
+}
+
+/* ---- 「保養」頁籤上方：印量（事務設備）／保養概況（除味設備） ---- */
+function usageHtml(dev) {
+  if (!isPrint(dev)) return `<div class="card sec-dev" id="usageCard"><h2>保養概況</h2><table class="dev-info" style="min-width:0"><tbody>
+      <tr><th style="width:110px">上次保養清潔</th><td>${lastCleanSvc(dev) ? esc(lastCleanSvc(dev)) : '<span class="muted">尚無紀錄</span>'}</td></tr>
+      <tr><th>耗材最近更換</th><td>${odorReplHtml(dev)}</td></tr></tbody></table></div>`;
+  const vs = visitsOf(dev.id); let k = vs.length - 1; while (k >= 0 && vs[k].bw == null) k--;
+  const mm = k >= 0 ? visitMetrics(dev, vs, k) : null, iv = mm ? mm.iv : null, okIv = !!iv && !iv.first && iv.mBw != null, c = okIv ? mAvgChg(dev, mm) : null;
+  const big = (label, n, chg) => `<div><div class="k">${label}</div><div class="n">${n != null ? fmt(n) : '—'} <small>張／月</small></div><div class="d">較上一期 ${c ? chgHtml(chg) : '<span class="muted">—</span>'}</div></div>`;
+  const a6 = key => { const x = avgOf(dev.id, key); return x && x.avg != null ? fmt(x.avg) : '—'; };
+  const lv = vs.filter(x => x.bw != null).pop(), tp = vs.filter(x => x.totalPages != null).pop(), a3 = isLarge(dev) ? vs.filter(x => x.colorLarge != null).pop() : null;
+  const row = (kk, v) => `<div class="us-row"><span class="k">${kk}</span><span class="v">${v}</span></div>`;
+  return `<div class="card sec-dev" id="usageCard"><h2>本期月均印量</h2>
+    ${okIv ? `<div class="us-big">${big('黑白', iv.mBw, c && c.bw)}${dev.hasColor ? big(`彩色${isLarge(dev) ? '（含 A3）' : ''}`, iv.mCo, c && c.co) : ''}</div>
+      <div class="muted" style="font-size:13px;margin-top:6px">${esc(iv.from)} → ${esc(iv.to)}，相隔 ${iv.days} 天，以 30 天換算${c ? `；上一期 ${mAvgNum(dev, c.prev)}` : '；還沒有上一期可以比'}${iv.short ? '<br><span style="color:#b45309">間隔不到 14 天，僅供參考</span>' : ''}</div>`
+      : `<div class="muted" style="font-size:14px">—（${k >= 0 ? mAvgEmpty(iv) : '還沒有抄張數的紀錄'}）</div>`}
+    <div class="us-list">
+      ${row('近六個月平均', `黑白 ${a6('bw')}${dev.hasColor ? `／彩色 ${a6('color')}／總張數 ${a6('tp')}` : ''} 張／月`)}
+      ${row('最近讀數', lv ? `黑白 ${fmt(lv.bw)}${dev.hasColor && lv.color != null ? `／彩色 ${fmt(lv.color)}` : ''}（${esc(lv.date)}）` : '—')}
+      ${isLarge(dev) ? row('彩色 A3', a3 ? `${fmt(a3.colorLarge)}（${esc(a3.date)}）` : '—') : ''}
+      ${dev.hasColor ? row('最近總張數', tp ? `${fmt(tp.totalPages)}（${esc(tp.date)}）` : '—') : ''}
+    </div></div>`;
+}
+
+/* ---- 歷史服務紀錄：收起時只留標題與筆數；展開只列清單；點某一筆＝進到下一層（那一筆自己的畫面），按返回才回到清單 ---- */
+let histDetailOn = false, histSeen = null;   // histDetailOn＝正在下一層看某一筆；histSeen＝剛看過哪一筆（回到清單時標出來）
+function histDetailHide() {   // 從那一筆的畫面回到上一層的清單
+  histDetailOn = false; svcHistOpen = true; devTab = 'svc'; editLogId = null; render();
+  const el = document.querySelector('#svcHist .hist-item.on') || document.querySelector('#svcHist tr.visit-row.on') || document.getElementById('svcHist');
+  if (el) el.scrollIntoView({block: 'center'});
+}
+function histFoldClosed() {   // 收起整塊：剛看過哪一筆的標示也清掉，下次展開是乾淨的清單
+  histSeen = null;
+  document.querySelectorAll('#svcHist .hist-item.on').forEach(x => x.classList.remove('on'));
+  document.querySelectorAll('#svcHist tr.visit-row.on').forEach(x => { x.classList.remove('on'); x.style.background = ''; });
+}
+const histSeenOlder = visits => { const k = visits.findIndex(x => x.id === histSeen); return k >= 0 && seqNo(visits.length, k) > HIST_SHOW; };
+function histPageHtml(dev) {   // 下一層：只有這一筆（上一筆、下一筆可以直接切換）
+  const visits = visitsOf(dev.id), n = visits.length;
+  if (chartIdx == null || chartIdx < 0 || chartIdx >= n) chartIdx = n - 1;
+  const i = chartIdx; histSeen = visits[i].id;
+  return `<div id="histPage" data-dev="${esc(dev.id)}">
+    <div class="hist-crumb"><button class="ghost" type="button" id="histBack" onclick="histDetailHide()">‹ 歷史服務紀錄</button><span class="muted">第 ${seqNo(n, i)} 筆／共 ${n} 筆</span></div>
+    <div class="card sec-svc" id="visitDetail">
+      <div class="hist-nav"><button class="ghost" type="button" id="histNewer" title="日期較近的一筆" ${i === n - 1 ? 'disabled' : ''} onclick="goVisit(${i + 1})">← 較新一筆</button>
+        <button class="ghost" type="button" id="histOlder" title="日期較早的一筆" ${i === 0 ? 'disabled' : ''} onclick="goVisit(${i - 1})">較舊一筆 →</button></div>
+      ${visitPageHtml(dev, visits, i)}</div></div>`;
+}
+function histCardsHtml(dev, visits, i) {   // 手機：一筆一張小卡（日期、服務、張數、本期月均），不用橫向捲動的寬表格
+  const n = visits.length;
+  const item = k => {
+    const x = visits[k], mm = visitMetrics(dev, visits, k), iv = mm.iv, okIv = !!iv && !iv.first && iv.days > 0 && iv.mBw != null;
+    const cnt = !isPrint(dev) ? '' : x.bw != null ? `黑白 ${fmt(x.bw)}${dev.hasColor && x.color != null ? `　彩色 ${fmt(x.color)}` : ''}${isLarge(dev) && x.colorLarge != null ? `　A3 ${fmt(x.colorLarge)}` : ''}` : '<span class="muted">這次沒有抄張數</span>';
+    return `<button type="button" class="hist-item${histSeen === x.id ? ' on' : ''}${lastSavedLogId === x.id ? ' new' : ''}" data-seq="${seqNo(n, k)}" onclick="goVisit(${k})">
+      <span class="hi-main"><span class="hi-top"><b>${esc(x.date)}</b>${seqTag(n, k)}${mm.alerts.length ? ` <span class="tag t-warn">${mm.alerts.length} 則提示</span>` : ''}</span>
+        <span class="hi-svc">${esc(svcText(x))}${consReplText(x) ? `　<span class="muted">耗材更換：${esc(consReplText(x))}</span>` : ''}</span>
+        ${cnt ? `<span class="hi-cnt">${cnt}</span>` : ''}${okIv ? `<span class="hi-avg">本期月均 ${mAvgNum(dev, iv)} 張／月</span>` : ''}${x.purchaseSignal ? `<span class="hi-avg">採購信號：${clip(x.purchaseSignal, 24)}</span>` : ''}</span>
+      <span class="go" aria-hidden="true">›</span></button>`;
+  };
+  const ks = visits.map((_, k) => k).reverse(), recent = ks.slice(0, HIST_SHOW), older = ks.slice(HIST_SHOW);
+  return `<div class="hist-list">${recent.map(item).join('')}</div>${older.length ? `<details class="hist-older" ${histSeenOlder(visits) ? 'open' : ''} style="margin:6px 0 4px"><summary style="cursor:pointer;font-weight:600;padding:10px 0">顯示更早的 ${older.length} 筆紀錄</summary><div class="hist-list">${older.map(item).join('')}</div></details>` : ''}`;
+}
+
+/* ---- 「更多」頁籤：偶爾才用的功能集中在這裡 ---- */
+function dvToCust(cid) {
+  if (qrFocus) return qrToCust(cid);
+  devPanel = null; quickDev = null; devTabDev = null; openCustSet.add(cid); qrScrollTop = true; render();
+}
+function dvEditDev(id, chg) {   // 回到設備清單並打開這台的編輯表單；chg＝直接展開「設備異動」
+  const d = S.devices.find(x => x.id === id); if (!d || !devVisible(d)) return toast('找不到這台設備');
+  if (typeof qrMaskClose === 'function') { qrMaskClose('qrLastMask'); qrMaskClose('qrNoteMask'); }
+  qrFocus = null; qrSaved = null; thisRec = null; devPanel = null; quickDev = null; devTabDev = null; originEdit = null;
+  if (!devMatch(d, devQuery)) { devQuery = ''; devKind = 'all'; devCust = ''; tagFilter = 0; }   // 被搜尋或篩選條件藏住時，先清掉條件
+  openCustSet.add(d.customerId); if (!devActive(d)) stoppedOpen.add(d.customerId);
+  editDevId = id; devChg = chg && canChgDev(d) ? {id, mode: 'menu', q: '', cid: null, loc: '', why: '', also: false} : null;
+  render();
+  const fm = document.querySelector(`form[onsubmit="saveDeviceInfo(event,'${id}')"]`), slot = document.getElementById('devChgSlot');
+  const tgt = (chg && slot) || fm; if (tgt) tgt.scrollIntoView({block: chg ? 'center' : 'start'});
+}
+function moreHtml(dev) {
+  const c = custOf(dev) || {}, id = esc(dev.id), n = c.id ? devsOf(c.id).length : 0, op = latestOpinion(dev.id);
+  const tel = p => `<a href="tel:${esc(String(p).replace(/[^\d+#*]/g, ''))}">${esc(p)}</a>`;
+  const phones = [c.phone ? '☎ ' + tel(c.phone) : '', c.phone2 ? '備用 ☎ ' + tel(c.phone2) : ''].filter(Boolean).join('　');
+  const map = c.address ? `<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c.address)}" target="_blank" rel="noopener">開地圖</a>` : '';
+  const moves = movesLogHtml(dev), canEdit = devVisible(dev);
+  const btn = (fn, t, s) => `<button type="button" class="it" onclick="${fn}"><span><div class="t">${t}</div><div class="s">${s}</div></span><span class="go" aria-hidden="true">›</span></button>`;
+  return `<div id="dvMore"><div class="dv-grp">客戶</div><div class="dv-more">
+      ${c.id ? btn(`dvToCust('${esc(c.id)}')`, '此客戶的其他設備', `${esc(c.name || '')}共 ${n} 台`) : ''}
+      <div class="it"><span><div class="t">聯絡人、電話與地址</div>
+        <div class="s">${c.contact ? esc(c.contact) + '　' : ''}${phones || '<span>尚未填寫電話</span>'}</div>
+        <div class="s">${c.address ? esc(c.address) + '　' + map : '尚未填寫地址'}</div></span></div></div>
+    <div class="dv-grp">這台設備</div><div class="dv-more">
+      <div class="it"><span><div class="t">主管意見</div><div class="s">${op ? `${esc(op.supOpinion)}（${esc(op.date)}）` : '尚無'}</div></span></div>
+      ${canEdit ? btn(`dvEditDev('${id}')`, '編輯設備資料', '機型、合約、保養週期、擔當、標籤') : ''}
+      ${canChgDev(dev) ? btn(`dvEditDev('${id}',true)`, '設備異動', '轉移設備、停用設備') : ''}
+      <div class="it"><span><div class="t">異動紀錄</div>${devActive(dev) ? '' : `<div class="s">${stopInfoText(dev)}</div>`}${moves || (devActive(dev) ? '<div class="s">這台設備沒有轉移過</div>' : '')}</span></div></div>
+    <div class="muted" style="font-size:13px">QR 標籤列印、匯出、備份在主選單的「設定」。</div></div>`;
+}
+
 function devPanelHtml(dev) {
+  dvTabFor(dev);
+  const panes = dvPane('info', deviceHtml(dev) + originHtml(dev)) + dvPane('svc', usageHtml(dev) + svcJumpHtml(dev))
+    + dvPane('cons', remindHtml(dev) + consHtml(dev)) + dvPane('more', moreHtml(dev));
+  if (dvPageOn) return `<div id="devPanel" data-dev="${esc(dev.id)}">${dvHeadHtml(dev)}${dvWrapHtml(dev, panes)}</div>`;   // 手機：整頁
   return `<div id="devPanel" data-dev="${esc(dev.id)}" style="margin-top:12px;border:2px solid var(--brand,#1e5fbf);border-radius:12px;padding:10px 10px 2px;background:#f8fafc">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">
       <b>設備紀錄｜${esc(KIND[dev.kind])} ${esc(dev.model || '')}${dev.location ? '｜' + esc(dev.location) : ''}</b>
       <span style="display:flex;gap:8px;flex-wrap:wrap">${devActive(dev) && devVisible(dev) ? `<button class="primary dev-edit-btn" type="button" onclick="devPanel=null;startEditDev('${esc(dev.id)}')">編輯設備</button>` : ''}<button class="ghost" type="button" onclick="closeDevPanel()">收合</button></span></div>
-    ${deviceHtml(dev)}${svcJumpHtml(dev)}${remindHtml(dev)}${consHtml(dev)}</div>`;
+    ${dvWrapHtml(dev, panes)}</div>`;
 }
 // V92：設備頁只管資料——保養紀錄的填寫、修改都在「保養」頁；這裡只顯示筆數與入口
 function svcJumpHtml(dev) {   // V97：一行就好
@@ -5745,7 +6104,7 @@ function svcJumpHtml(dev) {   // V97：一行就好
     <span><b>保養紀錄</b>　${vs.length ? `共 ${vs.length} 筆，最近 ${esc(last.date)}` : '<span class="muted">這台還沒有保養紀錄</span>'}</span>
     ${vs.length ? `<button class="ghost" type="button" onclick="devHistGo('${esc(dev.id)}')">歷史服務紀錄 ›</button>` : ''}</div>`;
 }
-function closeDevPanel() { devPanel = null; quickDev = null; render(); }
+function closeDevPanel() { devPanel = null; quickDev = null; devTabDev = null; originEdit = null; if (dvPageOn) qrScrollTop = true; render(); }
 const KIND_ORDER = ['copier', 'printer', 'purifier', 'ozone', 'phi', 'nex', 'body'];
 /* ================= V47：新設備類別（PHI除味機、商用臭氧機、NEX除味系統）與方形按鈕 ================= */
 const NEW_KINDS = ['ozone', 'phi', 'nex', 'body'];      // 只需要安裝時間、保固、備註；不列張數、色彩與選用功能
@@ -6283,7 +6642,8 @@ function cpkKey(ev) {
   }
   if (k === 'Enter') { ev.preventDefault(); if (!l.hidden && cpkIdx >= 0) cpkPick(cpkIdx); }
 }
-function quickLog(id) { selDev = id; devPanel = id; chartIdx = null; quickDev = id; pendingScroll = true; render(); }
+function quickLog(id) { selDev = id; devPanel = id; chartIdx = null; quickDev = id; devTab = 'svc'; histDetailOn = false; pendingScroll = true; render(); }
+function svcFormHide() { if (formDirty && !confirmTwice('表單裡已經填了內容，收起後會清掉。')) return; quickDev = null; qrScrollTop = true; render(); }
 // 最近 30 日保養紀錄（含主管簽核）
 let signAll = false;   // V96：預設只列「未簽核」
 const signOpOpen = new Set();
@@ -6388,8 +6748,12 @@ function viewManage() {
   if (qrLab.open) return qrLabHtml();   // V66：QR 標籤列印
   if (qrFocus) {   // V66：掃 QR 進來——直接顯示這台設備
     const qd = S.devices.find(d => d.id === qrFocus && devVisible(d));
-    if (qd && custOf(qd)) { selDev = qd.id; selCust = qd.customerId; return qrPageHtml(qd); }
+    if (qd && custOf(qd)) { selDev = qd.id; selCust = qd.customerId; dvPageOn = true; return qrPageHtml(qd); }
     qrFocus = null;
+  }
+  if (devPanel && !editDevId && !editCustId && isMobileW()) {   // V101：手機上點設備——整頁顯示這台設備（頁籤在底部），按「‹ 設備」回清單
+    const md = panelDev();
+    if (md && custOf(md)) { selDev = md.id; selCust = md.customerId; dvPageOn = true; return devPanelHtml(md); }
   }
   const dev = S.devices.find(d => d.id === selDev) || null;
   const top = customerFormHtml() + overviewHtml();
@@ -6407,22 +6771,10 @@ function deviceHtml(dev) {
           <th style="width:110px">安裝地點</th><td>${esc(dev.location || '—')}</td></tr>
       <tr><th style="width:110px">機型</th><td>${esc(KIND[dev.kind])}｜${esc(dev.brand)} ${esc(dev.model)}${isPrint(dev) ? `｜${dev.hasColor ? '彩色機' : '黑白機'}` : ''}</td>
           <th>保養週期</th><td>${schedOf(dev) ? esc(schedLabel(schedOf(dev))) : devCycle(dev).label + (cycOpt(dev.cycleMonths) ? '' : '（沿用客戶原本的保養週期，儲存設備後固定）')}　${svTag}</td><th>上次服務</th><td>${sv.last || '—'}</td></tr>
-      ${isPrint(dev) ? `      <tr><th>黑白月均</th><td>${avgTxt(avgOf(dev.id, 'bw'))}</td>
-          <th>彩色月均</th><td>${dev.hasColor ? avgTxt(avgOf(dev.id, 'color')) : '—'}</td></tr>
-      ${dev.hasColor ? `<tr><th>總張數月均</th><td>${(() => { const a = avgOf(dev.id, 'tp'); return a.avg != null ? avgTxt(a) : '<span class="muted">—（資料不足）</span>'; })()}</td>
-          <th>最近總張數</th><td>${(() => { const g = visitsOf(dev.id).filter(x => x.totalPages != null).pop(); return g ? `${fmt(g.totalPages)}（${g.date}）` : '—'; })()}</td></tr>` : ''}
-      <tr><th>最近讀數</th><td>${(() => { const lv = visitsOf(dev.id).filter(x => x.bw != null).pop();
-            return lv ? `黑白 ${fmt(lv.bw)}${dev.hasColor && lv.color != null ? ` ／ 彩色 ${fmt(lv.color)}` : ''}（${lv.date}）` : '—'; })()}</td>
-          ${isLarge(dev) ? (() => { const g = visitsOf(dev.id).filter(x => x.colorLarge != null).pop();
-            return `<th>彩色 A3</th><td>${g ? `${fmt(g.colorLarge)}（${g.date}）` : '—'}</td>`; })() : ''}</tr>
-` : ''}
+      <tr><th>指定擔當</th><td colspan="3">${asgLabelHtml(dev)}</td></tr>
       ${featRowsHtml(dev)}
-      ${isPrint(dev) ? '' : `<tr><th>上次保養清潔</th><td colspan="3">${lastCleanSvc(dev) ? esc(lastCleanSvc(dev)) : '<span class="muted">尚無紀錄</span>'}</td></tr>
-      <tr><th>耗材最近更換</th><td colspan="3">${odorReplHtml(dev)}</td></tr>`}
-      <tr><th>最新主管意見</th><td colspan="3">${(() => { const o = latestOpinion(dev.id); return o ? `${esc(o.supOpinion)} <span class="muted">（${o.date}）</span>` : '<span class="muted">尚無</span>'; })()}</td></tr>
     </tbody></table></div>`;
 }
-
 function remindHtml(dev, skipNote) {
   const items = reminderItems(dev).filter(i => i.kind !== 'rem');
   const ln = skipNote ? null : lastNoteOf(dev.id);
@@ -6447,9 +6799,15 @@ function visitPageHtml(dev, visits, i) {
     : '<span class="tag t-ok">無系統提示</span>';
   const evHtml = m.events.length ? m.events.map(x => `<span class="tag t-info">${esc(x)}</span>`).join(' ')
     : '<span class="muted">本次未更換耗材</span>';
+  const vpRow = (k, x) => `<div class="us-row"><span class="k">${k}</span><span class="v">${x}</span></div>`;
+  const stackHtml = `<div class="us-list vp-list">${vpRow('拜訪日期', esc(v.date))}${vpRow('擔當工程師', esc(v.engineer || '—'))}${vpRow('服務類型', svcHtml(v))}${isPrint(dev)
+    ? vpRow('黑白張數', bwCell) + (dev.hasColor ? vpRow('彩色張數', coCell) : '') + (isLarge(dev) ? vpRow('彩色 A3 張數', v.colorLarge != null ? fmt(v.colorLarge) : '—') : '') + (dev.hasColor ? vpRow('總張數', v.totalPages != null ? fmt(v.totalPages) : '—') : '')
+      + vpRow(dev.hasColor ? `本次增量<br>黑白 ／ 彩色${isLarge(dev) ? '含 A3' : ''}` : '本次增量', deltaCell) + vpRow('距上次', m.gap == null ? '首次拜訪' : m.gap + ' 天')
+      + vpRow(mAvgLabel(dev), mAvgCellHtml(dev, m)) + vpRow('近六個月平均月印量', avgCell)
+    : vpRow('距上次', m.gap == null ? '首次拜訪' : m.gap + ' 天')}</div>`;   // V101：手機直排
   return `<div>
     <h2>第 ${seqNo(visits.length, i)} 筆｜${esc(v.date)}｜${esc(svcText(v))}${seqTag(visits.length, i)}</h2>
-    ${isPrint(dev) ? `<table style="min-width:0"><thead><tr><th>拜訪日期</th><th>服務類型</th><th class="num">黑白張數</th><th class="num">彩色張數</th>${isLarge(dev) ? '<th class="num">彩色 A3 張數</th>' : ''}${dev.hasColor ? '<th class="num">總張數</th>' : ''}
+    ${isMobileW() ? stackHtml : isPrint(dev) ? `<table style="min-width:0"><thead><tr><th>拜訪日期</th><th>服務類型</th><th class="num">黑白張數</th><th class="num">彩色張數</th>${isLarge(dev) ? '<th class="num">彩色 A3 張數</th>' : ''}${dev.hasColor ? '<th class="num">總張數</th>' : ''}
       <th class="num">本次增量（黑白 ／ 彩色${isLarge(dev) ? '含 A3' : ''}）</th><th class="num">距上次</th><th class="num">${mAvgHeadOf(dev)}</th><th class="num">近六個月平均月印量</th></tr></thead>
     <tbody><tr><td>${esc(v.date)}<div class="muted">擔當工程師：${esc(v.engineer || '—')}</div></td><td>${svcHtml(v)}</td>
       <td class="num">${bwCell}</td><td class="num">${coCell}</td>${isLarge(dev) ? `<td class="num">${v.colorLarge != null ? fmt(v.colorLarge) : '—'}</td>` : ''}${dev.hasColor ? `<td class="num">${v.totalPages != null ? fmt(v.totalPages) : '—'}</td>` : ''}<td class="num">${deltaCell}</td>
@@ -6499,12 +6857,12 @@ function serviceHtml(dev) {
       <button class="ghost" type="button" title="日期較近的一筆" ${i === n - 1 ? 'disabled' : ''} onclick="goVisit(${i + 1})">← 較新一筆</button>
       <div>第 <b>${seqNo(n, i)}</b> 筆 ／ 共 ${n} 筆<span class="muted" style="font-size:12px">（1＝日期最近）</span></div>
       <button class="ghost" type="button" title="日期較早的一筆" ${i === 0 ? 'disabled' : ''} onclick="goVisit(${i - 1})">較舊一筆 →</button></div>`;
-    body = `<div id="visitDetail" style="margin-top:14px;padding-top:4px;border-top:2px solid #e2e8f0">${nav}${visitPageHtml(dev, visits, i)}</div>`;
+    body = '';   // V101：某一筆的詳細內容不再接在清單下面，改到下一層（histPageHtml）
     const rowsArr = visits.map((x, k) => k).reverse().map(k => {
       const x = visits[k], mm = visitMetrics(dev, visits, k);
-      return `<tr class="visit-row" data-seq="${seqNo(n, k)}" onclick="goVisit(${k})" title="點擊查看這次服務的詳細內容" style="cursor:pointer;${k === i ? 'background:#eff6ff' : lastSavedLogId === x.id ? 'background:#fef9c3' : ''}">
+      return `<tr class="visit-row${histSeen === x.id ? ' on' : ''}" data-seq="${seqNo(n, k)}" onclick="goVisit(${k})" title="點擊查看這次服務的詳細內容" style="cursor:pointer;${histSeen === x.id ? 'background:#eff6ff' : lastSavedLogId === x.id ? 'background:#fef9c3' : ''}">
         <td style="white-space:nowrap"><button class="ghost seq-btn" type="button" onclick="event.stopPropagation();goVisit(${k})">第 ${seqNo(n, k)} 筆</button>${seqTag(n, k)}</td>
-        <td>${esc(x.date)}</td><td>${svcHtml(x)}</td>
+        <td style="white-space:nowrap">${esc(x.date)}</td><td>${svcHtml(x)}</td>
         ${isPrint(dev) ? `<td class="num">${x.bw != null ? fmt(x.bw) : '—'}</td>
         <td class="num">${dev.hasColor && x.color != null ? fmt(x.color) : '—'}</td>${isLarge(dev) ? `<td class="num">${x.colorLarge != null ? fmt(x.colorLarge) : '—'}</td>` : ''}${dev.hasColor ? `<td class="num">${x.totalPages != null ? fmt(x.totalPages) : '—'}</td>` : ''}
         <td class="num" style="white-space:nowrap">${avgCellHtml(dev, mm)}</td>` : ''}
@@ -6514,11 +6872,13 @@ function serviceHtml(dev) {
     });
     const hRow = `<thead><tr><th style="white-space:nowrap">序號<div class="muted" style="font-weight:400;font-size:11px">1＝日期最近</div></th><th>日期</th><th>服務</th>${isPrint(dev) ? `<th class="num">黑白</th><th class="num">彩色</th>${isLarge(dev) ? '<th class="num">彩色 A3</th>' : ''}
       <th class="num">${avgHeadOf(dev)}</th>` : ''}<th>採購信號</th><th>系統提示</th><th></th></tr></thead>`;
-    summary = `<div class="muted" style="font-size:13px;margin:8px 0 4px">點任一列看詳細內容（1＝日期最近）。</div>${recentSplitHtml(rowsArr, hRow, 'min-width:900px', seqNo(n, i) > HIST_SHOW)}`;
+    summary = isMobileW() ? `<div class="muted" style="font-size:13px;margin:8px 0 0">點一筆看詳細內容。</div>${histCardsHtml(dev, visits, i)}`
+      : `<div class="muted" style="font-size:13px;margin:8px 0 4px">點任一列看詳細內容（1＝日期最近）。</div>${recentSplitHtml(rowsArr, hRow, 'min-width:900px', histSeenOlder(visits))}`;
   }
-  return `<div class="card sec-svc" id="svcFormCard"><h2>新增保養紀錄</h2>${form}</div>
-    <details class="card sec-svc fold-card" id="svcHist" ${svcHistOpen ? 'open' : ''} ontoggle="svcHistOpen=this.open"><summary>歷史服務紀錄<span class="fold-sum">共 ${visits.length} 筆${visits.length ? `，最近 ${esc(visits[visits.length - 1].date)}` : ''}</span></summary>${summary}${body}
-      ${tipHtml('平均值依每次拜訪當時的近六個月視窗計算，與儀表板規則相同。')}</details>`;
+  const showForm = qrFocus !== dev.id || quickDev === dev.id;
+  return `${showForm ? `<div class="card sec-svc" id="svcFormCard"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 style="margin:0 0 8px">新增保養紀錄</h2>${qrFocus === dev.id ? `<button class="ghost" type="button" id="svcFormHide" style="min-height:40px;font-size:14px" onclick="svcFormHide()">先不填，收起</button>` : ''}</div>${form}</div>` : ''}
+    <details class="card sec-svc fold-card" id="svcHist" ${svcHistOpen ? 'open' : ''} ontoggle="svcHistOpen=this.open;if(!this.open)histFoldClosed()"><summary>歷史服務紀錄<span class="fold-sum">共 ${visits.length} 筆</span></summary>${summary}${body}
+      ${isMobileW() ? '' : tipHtml('平均值依每次拜訪當時的近六個月視窗計算，與儀表板規則相同。')}</details>`;
 }
 
 // 耗材庫存：自動預估更換時間

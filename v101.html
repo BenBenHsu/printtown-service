@@ -383,6 +383,8 @@ a.rt-go{display:inline-block;margin:4px 6px 4px 0;background:var(--brand,#1e5fbf
 .hist-crumb{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
 .hist-crumb button{min-height:44px;font-size:16px;font-weight:700;padding:8px 14px}
 .hist-nav{display:flex;justify-content:space-between;gap:8px;margin-bottom:10px}.hist-nav button{min-height:40px}
+.vp-list{margin-top:6px}.vp-list .us-row .k{flex:0 0 152px}.vp-list .us-row .v{min-width:0;word-break:break-word}
+#visitDetail h2{font-size:17px;line-height:1.4}
 .us-big{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
 .us-big .k{font-size:14px;color:var(--muted)}.us-big .n{font-size:26px;font-weight:700;line-height:1.25}.us-big .n small{font-size:14px;font-weight:400;color:var(--muted)}.us-big .d{font-size:14px}
 .us-list{margin-top:10px;border-top:1px solid var(--line)}
@@ -6797,9 +6799,15 @@ function visitPageHtml(dev, visits, i) {
     : '<span class="tag t-ok">無系統提示</span>';
   const evHtml = m.events.length ? m.events.map(x => `<span class="tag t-info">${esc(x)}</span>`).join(' ')
     : '<span class="muted">本次未更換耗材</span>';
+  const vpRow = (k, x) => `<div class="us-row"><span class="k">${k}</span><span class="v">${x}</span></div>`;
+  const stackHtml = `<div class="us-list vp-list">${vpRow('拜訪日期', esc(v.date))}${vpRow('擔當工程師', esc(v.engineer || '—'))}${vpRow('服務類型', svcHtml(v))}${isPrint(dev)
+    ? vpRow('黑白張數', bwCell) + (dev.hasColor ? vpRow('彩色張數', coCell) : '') + (isLarge(dev) ? vpRow('彩色 A3 張數', v.colorLarge != null ? fmt(v.colorLarge) : '—') : '') + (dev.hasColor ? vpRow('總張數', v.totalPages != null ? fmt(v.totalPages) : '—') : '')
+      + vpRow(dev.hasColor ? `本次增量<br>黑白 ／ 彩色${isLarge(dev) ? '含 A3' : ''}` : '本次增量', deltaCell) + vpRow('距上次', m.gap == null ? '首次拜訪' : m.gap + ' 天')
+      + vpRow(mAvgLabel(dev), mAvgCellHtml(dev, m)) + vpRow('近六個月平均月印量', avgCell)
+    : vpRow('距上次', m.gap == null ? '首次拜訪' : m.gap + ' 天')}</div>`;   // V101：手機直排
   return `<div>
     <h2>第 ${seqNo(visits.length, i)} 筆｜${esc(v.date)}｜${esc(svcText(v))}${seqTag(visits.length, i)}</h2>
-    ${isPrint(dev) ? `<table style="min-width:0"><thead><tr><th>拜訪日期</th><th>服務類型</th><th class="num">黑白張數</th><th class="num">彩色張數</th>${isLarge(dev) ? '<th class="num">彩色 A3 張數</th>' : ''}${dev.hasColor ? '<th class="num">總張數</th>' : ''}
+    ${isMobileW() ? stackHtml : isPrint(dev) ? `<table style="min-width:0"><thead><tr><th>拜訪日期</th><th>服務類型</th><th class="num">黑白張數</th><th class="num">彩色張數</th>${isLarge(dev) ? '<th class="num">彩色 A3 張數</th>' : ''}${dev.hasColor ? '<th class="num">總張數</th>' : ''}
       <th class="num">本次增量（黑白 ／ 彩色${isLarge(dev) ? '含 A3' : ''}）</th><th class="num">距上次</th><th class="num">${mAvgHeadOf(dev)}</th><th class="num">近六個月平均月印量</th></tr></thead>
     <tbody><tr><td>${esc(v.date)}<div class="muted">擔當工程師：${esc(v.engineer || '—')}</div></td><td>${svcHtml(v)}</td>
       <td class="num">${bwCell}</td><td class="num">${coCell}</td>${isLarge(dev) ? `<td class="num">${v.colorLarge != null ? fmt(v.colorLarge) : '—'}</td>` : ''}${dev.hasColor ? `<td class="num">${v.totalPages != null ? fmt(v.totalPages) : '—'}</td>` : ''}<td class="num">${deltaCell}</td>
